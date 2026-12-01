@@ -1176,14 +1176,28 @@ async function hydrateFromSupabase(){
   const { data: rows, error } = await _sb.from("kv_store").select("key, value").eq("user_id", user.id);
   if(error){ console.error("Hydrate failed:", error); return }
   (rows || []).forEach(row => {
+    if(String(row.key).startsWith("sb-")) return; // never restore a saved login token over the live one
     _originalSetItem.call(localStorage, row.key, JSON.stringify(row.value));
   });
 }
 
+/* Pull fresh data (e.g. from Tory OS) whenever you come back to this tab, then redraw Home & Heart. */
+let _lastHydrate = 0;
+async function refreshFromSupabase(){
+  if(Date.now() - _lastHydrate < 5000) return;
+  _lastHydrate = Date.now();
+  await hydrateFromSupabase();
+  ["renderMealPlanner","renderGrocery","renderRhythm","renderActivities","renderCalendar"].forEach(fn => {
+    try { if(typeof window[fn] === "function") window[fn]() } catch(e) {}
+  });
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") refreshFromSupabase() });
+window.addEventListener("focus", () => refreshFromSupabase());
+
 const _originalSetItem = Storage.prototype.setItem;
 Storage.prototype.setItem = function(key, value){
   _originalSetItem.call(this, key, value);
-  if(this === localStorage){
+  if(this === localStorage && !String(key).startsWith("sb-")){
     _sb.auth.getUser().then(({ data: { user } }) => {
       if(!user) return;
       let parsed;
