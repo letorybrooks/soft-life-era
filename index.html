@@ -1130,6 +1130,35 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 #shellToday.lowenergy .guide-banner,#shellToday.lowenergy #todayActiveSpacesSection,#shellToday.lowenergy .today-grid>.today-card:not(#todayHolding),#shellToday.lowenergy .today-welcome p{display:none!important}
 </style>
+
+<style>
+/* flow upgrade: tab bar, capture button, next step */
+.sle-capture-btn{background:var(--terra)!important;color:#fff!important}
+.sle-search-btn{border:0;background:transparent;font-size:15px;cursor:pointer;padding:8px 10px;border-radius:999px;color:var(--ink)}
+.sle-nav-right{display:flex;align-items:center;gap:6px}
+@media(max-width:900px){.sle-links-capture{display:none!important}}
+#sleTabBar{display:none}
+.sle-next{margin:18px 0;max-width:none;padding:0}
+.sle-next-card{background:linear-gradient(115deg,#F9D3D0,#FEEEE8);border-radius:22px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sle-next-card small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:#8d6d69;margin-bottom:4px}
+.sle-next-card b{font-size:18px;font-weight:500;color:#563D3B}
+.sle-next-card button{border:0;background:var(--terra);color:#fff;border-radius:999px;padding:11px 22px;font-size:13px;cursor:pointer}
+#shellToday.lowenergy .sle-next{display:none}
+.sle-invite{display:block;text-align:left;border:0;background:transparent;color:#8d6d69;font-size:12px;cursor:pointer;padding:4px 0 0;font-style:italic}
+.sle-chipset{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px}
+.sle-chip{border:1px solid #C98685;background:transparent;color:#8d6d69;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+.sle-chip.on{background:#C16B62;border-color:#C16B62;color:#fff}
+@media(max-width:900px){
+  .sle-shell-links{display:none!important}
+  #sleTabBar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(255,249,247,.97);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;backdrop-filter:blur(16px)}
+  #sleTabBar button{flex:1;border:0;background:transparent;color:var(--ink);font:11px 'DM Sans',sans-serif;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;cursor:pointer}
+  #sleTabBar button .ic{font-size:20px;line-height:1}
+  #sleTabBar button.active{color:var(--terra);font-weight:600;background:rgba(242,167,162,.18)}
+  #sleTabBar button.cap{color:#fff;background:var(--terra);flex:0 0 58px;min-height:48px;border-radius:50%;align-self:center;margin:0 4px}
+  #sleTabBar button.cap .ic{font-size:26px}
+  body{padding-bottom:86px}
+}
+</style>
 </head>
 <body>
 
@@ -1598,6 +1627,7 @@ function renderHolding(){
   }
   const btn = document.getElementById("lowEnergyBtn"); if(btn) btn.textContent = low ? "Show everything again" : "🌙 Low-energy day";
   const sec = document.getElementById("shellToday"); if(sec) sec.classList.toggle("lowenergy", low);
+  try{ renderNextStep(all) }catch(e){}
 }
 function toggleLowEnergy(){
   const k = "sle-low-energy-"+sleToday();
@@ -1659,7 +1689,9 @@ function openPastDays(){
       ${x.refl ? `<p style="margin:8px 0 0;font-size:14px;line-height:1.5">${esc2(x.refl)}</p>` : ""}
       ${x.ev.good ? `<p style="margin:6px 0 0;font-size:13px;color:#8d6d69">Good: ${esc2(x.ev.good)}</p>` : ""}
       ${x.ev.gratitude ? `<p style="margin:4px 0 0;font-size:13px;color:#8d6d69">Grateful: ${esc2(x.ev.gratitude)}</p>` : ""}</div>`).join("");
-  sleSheet("My Soft Life Journal", `<div style="background:#FEEEE8;border-radius:18px;padding:18px;margin-bottom:12px">${recap}</div>${list}`);
+  const moments = _sleJ("sle-moments", []).slice(0, 15);
+  const momentHtml = moments.length ? `<div style="margin:4px 0 8px"><b style="font-size:14px">Moments you saved</b>${moments.map(m => `<div style="border-top:1px solid #F9D3D0;padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><span style="font-size:12px;color:#8d6d69">${esc2(m.date)}</span><p style="margin:2px 0 0;font-size:14px;line-height:1.5">✨ ${esc2(m.text)}</p></div><button type="button" onclick="sleRemoveMoment('${m.id}')" aria-label="Remove this moment" style="border:0;background:transparent;color:#8d6d69;cursor:pointer;font-size:18px">×</button></div>`).join("")}</div>` : "";
+  sleSheet("My Soft Life Journal", `<div style="background:#FEEEE8;border-radius:18px;padding:18px;margin-bottom:12px">${recap}</div>${momentHtml}${list}`);
 }
 
 /* ===== download my data ===== */
@@ -1677,6 +1709,173 @@ function sleExportData(){
 </script>
 
 
+<script>
+/* ===== Quick capture: save a thought from anywhere ===== */
+const SLE_INVITES = {
+  home:"What would make home feel like an exhale?", body:"What does your body need from you today?",
+  purpose:"What would meaningful work feel like?", money:"What would financial ease make possible?",
+  flow:"What can you make simpler this week?", creator:"What wants to be expressed through you?",
+  integration:"What are you ready to put down?", becoming:"What part of you is ready to emerge?",
+  spiritual:"What helps you feel connected to yourself?"
+};
+function _capGuess(t){
+  const x = t.toLowerCase();
+  if(/\b(tomorrow|tonight|appointment|appt|dentist|doctor|meeting|call|pick up|drop off|practice|recital|birthday|at \d{1,2}(:\d\d)?\s?(am|pm)?)\b/.test(x)) return "event";
+  if(/\b(buy|grocer|milk|eggs|bread|need to get|pick up some)\b/.test(x)) return "grocery";
+  return "brain";
+}
+function sleOpenCapture(prefill, hint){
+  const prev = document.activeElement;
+  const wrap = document.createElement("div");
+  wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-modal","true"); wrap.setAttribute("aria-label","Save a thought");
+  wrap.style.cssText = "position:fixed;inset:0;z-index:10001;background:rgba(86,61,59,.35);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'DM Sans',sans-serif";
+  wrap.innerHTML = `<div style="background:#fff;border-radius:24px;padding:26px;max-width:460px;width:100%;box-shadow:0 26px 70px rgba(124,78,74,.25);color:#563D3B">
+    <h2 style="font-family:Italiana,serif;font-weight:400;font-size:28px;margin:0 0 4px">Get it out of your head.</h2>
+    <p style="margin:0 0 14px;font-size:13px;color:#8d6d69">${hint ? hint : "Type it. Choose where it lives. You can sort it later."}</p>
+    <textarea id="sleCapText" rows="3" aria-label="What's on your mind?" placeholder="What's on your mind?" style="width:100%;box-sizing:border-box;border:1px solid #F9D3D0;border-radius:14px;padding:12px;font:16px 'DM Sans',sans-serif;color:#563D3B;resize:vertical;outline:none"></textarea>
+    <div class="sle-chipset" id="sleCapChips" style="margin-top:12px">
+      <button type="button" class="sle-chip on" data-d="brain">🧠 Brain dump</button>
+      <button type="button" class="sle-chip" data-d="event">🗓 Appointment</button>
+      <button type="button" class="sle-chip" data-d="grocery">🛒 Grocery</button>
+      <button type="button" class="sle-chip" data-d="moment">✨ A good moment</button>
+    </div>
+    <p id="sleCapNote" style="margin:-6px 0 14px;font-size:12px;color:#8d6d69;min-height:16px"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+      <button type="button" id="sleCapCancel" style="background:transparent;border:1px solid #C98685;color:#8d6d69;border-radius:999px;padding:10px 20px;font-size:14px;cursor:pointer">Cancel</button>
+      <button type="button" id="sleCapSave" style="background:#C16B62;border:0;color:#fff;border-radius:999px;padding:10px 24px;font-size:14px;cursor:pointer">Save</button>
+    </div></div>`;
+  document.body.appendChild(wrap);
+  const ta = wrap.querySelector("#sleCapText"), note = wrap.querySelector("#sleCapNote");
+  let dest = "brain", touched = false;
+  const notes = { brain:"Goes to Brain Dump in the Integration Lounge.", event:"Opens the calendar with this as the title, so you can add the date.", grocery:"Adds to your grocery list. Separate items with commas.", moment:"Saved to your Soft Life Journal." };
+  const setDest = d => { dest = d; wrap.querySelectorAll(".sle-chip").forEach(c => c.classList.toggle("on", c.dataset.d === d)); note.textContent = notes[d] };
+  wrap.querySelectorAll(".sle-chip").forEach(c => c.onclick = () => { touched = true; setDest(c.dataset.d) });
+  ta.value = prefill || ""; setDest(prefill ? _capGuess(prefill) : "brain");
+  ta.addEventListener("input", () => { if(!touched){ const g = _capGuess(ta.value); if(g !== dest) setDest(g) } });
+  const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey, true); try{ prev && prev.focus && prev.focus() }catch(e){} };
+  const save = () => {
+    const text = ta.value.trim(); if(!text){ note.textContent = "Write a little something first."; ta.focus(); return }
+    try{
+      if(dest === "brain"){ const a = ilGet("il-brain"); a.unshift({ id:String(Date.now()), text, tag:"Quick capture", date:sleToday(), audio:"" }); spaceStorageSet("il-brain", a) }
+      else if(dest === "grocery"){ const items = text.split(",").map(x => x.trim().replace(/^(buy|get|pick up( some)?|need)\s+/i,"")).filter(Boolean); const arr = getGrocery(); items.forEach(t => arr.push({ id:String(Date.now())+Math.random().toString(16).slice(2), text:t, category:"Other", done:false })); saveGrocery(arr); try{ renderGrocery() }catch(e){} }
+      else if(dest === "moment"){ const m = _sleJ("sle-moments", []); m.unshift({ id:String(Date.now()), text, date:sleToday() }); localStorage.setItem("sle-moments", JSON.stringify(m)) }
+      else if(dest === "event"){ close(); showShellPage("spaces"); try{ openSpace("home") }catch(e){} setTimeout(() => { try{ openEventModal(null, null, { title:text }) }catch(e){ sleNotice("Open Home & Heart → Family Calendar to add the date.") } }, 150); return }
+    }catch(e){ console.error(e); sleNotice("That didn't save. Try again."); return }
+    close();
+    sleNotice(dest === "brain" ? "Saved to your Brain Dump. It's out of your head now." : dest === "grocery" ? "Added to your grocery list." : "Saved to your journal ✨");
+    try{ renderHolding() }catch(e){}
+  };
+  const onKey = e => { if(e.key === "Escape"){ e.preventDefault(); close() } else if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); save() } };
+  document.addEventListener("keydown", onKey, true);
+  wrap.querySelector("#sleCapSave").onclick = save; wrap.querySelector("#sleCapCancel").onclick = close;
+  wrap.addEventListener("mousedown", e => { if(e.target === wrap) close() });
+  ta.focus();
+}
+async function sleRemoveMoment(id){
+  if(!(await sleConfirm("Remove this saved moment?"))) return;
+  localStorage.setItem("sle-moments", JSON.stringify(_sleJ("sle-moments", []).filter(m => m.id !== id)));
+  document.querySelectorAll('[role=dialog][aria-label="My Soft Life Journal"]').forEach(d => d.remove());
+  openPastDays();
+}
+
+/* ===== Go to… (search for places and actions) ===== */
+function sleOpenSearch(){
+  const prev = document.activeElement;
+  const items = [
+    { k:"Today", i:"☀", f:() => showShellPage("today") },
+    { k:"My Spaces", i:"✿", f:() => showTodayActiveSpaces() },
+    { k:"Community", i:"♡", f:() => showShellPage("community") },
+    { k:"Profile", i:"◉", f:() => showShellPage("profile") },
+    ...SLE_SPACE_CATALOG.map(sp => ({ k:sp.title, i:sp.icon, f:() => openSpace(sp.id) })),
+    { k:"Save a thought", i:"＋", f:() => sleOpenCapture() },
+    { k:"Look back (journal)", i:"📖", f:() => openPastDays() },
+    { k:"Low-energy day", i:"🌙", f:() => toggleLowEnergy() },
+    { k:"Close my day (evening)", i:"🌒", f:() => openEveningClose() },
+    { k:"How this works", i:"?", f:() => openHelpGuide() },
+    { k:"Download my data", i:"⬇", f:() => sleExportData() },
+    { k:"Log out", i:"↩", f:() => sleLogout() }
+  ];
+  const wrap = document.createElement("div");
+  wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-modal","true"); wrap.setAttribute("aria-label","Go to");
+  wrap.style.cssText = "position:fixed;inset:0;z-index:10001;background:rgba(86,61,59,.35);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;font-family:'DM Sans',sans-serif";
+  wrap.innerHTML = `<div style="background:#fff;border-radius:22px;padding:18px;max-width:440px;width:100%;box-shadow:0 26px 70px rgba(124,78,74,.25);color:#563D3B">
+    <input id="sleGoInput" type="text" aria-label="Go to…" placeholder="Go to… (a Space, Today, Profile)" style="width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #C98685;padding:10px 0;margin-bottom:8px;font-size:16px;outline:none;color:#563D3B;background:transparent">
+    <div id="sleGoList" role="listbox" style="max-height:50vh;overflow:auto"></div></div>`;
+  document.body.appendChild(wrap);
+  const input = wrap.querySelector("#sleGoInput"), list = wrap.querySelector("#sleGoList"); let sel = 0, shown = [];
+  const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey, true); try{ prev && prev.focus && prev.focus() }catch(e){} };
+  const draw = () => {
+    const q = input.value.trim().toLowerCase();
+    shown = items.filter(x => !q || x.k.toLowerCase().includes(q)); sel = Math.min(sel, Math.max(0, shown.length-1));
+    list.innerHTML = shown.length ? shown.map((x,i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i===sel}" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:12px;padding:11px 12px;font-size:15px;cursor:pointer;color:#563D3B;background:${i===sel?"#FEEEE8":"transparent"}"><span style="width:22px;text-align:center">${x.i}</span>${x.k}</button>`).join("") : `<p style="font-size:13px;color:#8d6d69;padding:8px 4px">Nothing matches that.</p>`;
+    list.querySelectorAll("button").forEach(b => b.onclick = () => go(Number(b.dataset.i)));
+  };
+  const go = i => { const it = shown[i]; if(!it) return; close(); setTimeout(() => { try{ it.f() }catch(e){ console.error(e) } }, 30) };
+  const onKey = e => {
+    if(e.key === "Escape"){ e.preventDefault(); close() }
+    else if(e.key === "ArrowDown"){ e.preventDefault(); sel = Math.min(sel+1, shown.length-1); draw() }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); sel = Math.max(sel-1, 0); draw() }
+    else if(e.key === "Enter"){ e.preventDefault(); go(sel) }
+  };
+  document.addEventListener("keydown", onKey, true);
+  input.addEventListener("input", () => { sel = 0; draw() });
+  wrap.addEventListener("mousedown", e => { if(e.target === wrap) close() });
+  draw(); input.focus();
+}
+document.addEventListener("keydown", e => { if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); if(!document.querySelector('[aria-label="Go to"]')) sleOpenSearch() } });
+
+/* ===== Today: one gentle next step, matched to the time of day ===== */
+function renderNextStep(holding){
+  const welcome = document.querySelector("#shellToday .today-welcome"); if(!welcome) return;
+  let el = document.getElementById("todayNext");
+  if(!el){ el = document.createElement("div"); el.id = "todayNext"; el.className = "sle-next"; welcome.insertAdjacentElement("afterend", el) }
+  const day = sleToday(), h = new Date().getHours();
+  const feeling = localStorage.getItem("sle-today-feeling-"+day) || "";
+  const guideDone = localStorage.getItem("sle-guide-complete-"+day) === "yes";
+  const ev = _sleJ("sle-evening-"+day, {}); const eveDone = !!(ev.good || ev.release || ev.gratitude);
+  const phase = h < 11 ? "Arrive" : h < 17 ? "Live" : "Become";
+  let text, btn = "", act = "";
+  if(!feeling && h < 17){ text = "Start here: how do you want today to feel?"; btn = "Choose a feeling"; act = "document.getElementById('feelChips')&&document.getElementById('feelChips').scrollIntoView({behavior:'smooth',block:'center'})" }
+  else if(feeling && !guideDone && h < 17){ text = "Your "+feeling.toLowerCase()+" guide is ready. Two minutes."; btn = "Begin"; act = "openDailyGuide(localStorage.getItem('sle-today-feeling-'+sleToday()))" }
+  else if(h >= 17 && !eveDone){ text = "Close your day gently: what was good, what can go."; btn = "Close my day"; act = "openEveningClose()" }
+  else {
+    const all = holding || (typeof sleHolding === "function" ? sleHolding() : []);
+    if(all.length){ text = "One thing, if you have the energy: " + all[0].text; btn = "Open"; act = all[0].go }
+    else { text = h >= 17 ? "You're done for today. Rest counts." : "Nothing is waiting on you. Enjoy that."; }
+  }
+  const esc2 = t => String(t).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+  el.innerHTML = `<div class="sle-next-card"><div><small>${phase} · your next gentle step</small><b>${esc2(text)}</b></div>${btn ? `<button type="button" onclick="${act.replace(/"/g,"&quot;")}">${btn}</button>` : ""}</div>`;
+}
+
+/* ===== wiring: tab bar state, invitations, refresh after actions ===== */
+document.addEventListener("DOMContentLoaded", () => {
+  const links = document.querySelector(".sle-shell-links");
+  const syncTabs = () => {
+    const active = links && links.querySelector("[data-shell].active");
+    document.querySelectorAll("#sleTabBar [data-shell]").forEach(b => { const on = !!active && b.dataset.shell === active.dataset.shell; b.classList.toggle("active", on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current") });
+  };
+  if(links){ new MutationObserver(syncTabs).observe(links, { attributes:true, subtree:true, attributeFilter:["class"] }); syncTabs() }
+
+  const showInvite = id => {
+    const bar = document.getElementById("backToShell"); if(!bar) return;
+    let b = document.getElementById("sleInvite");
+    if(!b){ b = document.createElement("button"); b.id = "sleInvite"; b.type = "button"; b.className = "sle-invite"; bar.appendChild(b) }
+    const q = SLE_INVITES[id]; if(!q){ b.style.display = "none"; return }
+    b.style.display = ""; b.textContent = "This week's invitation: " + q + "  Reflect on this →";
+    b.onclick = () => sleOpenCapture("", "<em>" + q + "</em> A word or a sentence is enough.");
+  };
+  const _os = openSpace;
+  openSpace = function(id){ const r = _os.apply(this, arguments); try{ showInvite(id) }catch(e){} return r };
+
+  ["chooseFeeling","saveDailyGuide","saveEveningClose"].forEach(fn => {
+    const o = window[fn]; if(typeof o !== "function") return;
+    window[fn] = function(){ const r = o.apply(this, arguments); setTimeout(() => { try{ renderNextStep() }catch(e){} }, 80); return r };
+  });
+  try{ renderNextStep() }catch(e){}
+});
+</script>
+
+
 <nav class="sle-shell-nav" id="sleShellNav">
   <div class="sle-shell-brand">Soft Life <em>Era</em></div>
   <div class="sle-shell-links">
@@ -1685,6 +1884,17 @@ function sleExportData(){
     <button data-shell="community" onclick="showShellPage('community')">Community</button>
     <button data-shell="profile" onclick="showShellPage('profile')">Profile</button><button onclick="openHelpGuide()">?</button>
   </div>
+  <div class="sle-nav-right">
+    <button class="sle-search-btn" onclick="sleOpenSearch()" aria-label="Search and jump to anything (Ctrl+K)" title="Go to… (Ctrl+K)">🔍</button>
+    <button class="sle-links-capture sle-capture-btn" onclick="sleOpenCapture()" style="border:0;border-radius:999px;padding:9px 16px;font-size:11px;cursor:pointer;white-space:nowrap">＋ Save a thought</button>
+  </div>
+</nav>
+<nav id="sleTabBar" aria-label="Main">
+  <button data-shell="today" onclick="showShellPage('today')"><span class="ic">☀</span>Today</button>
+  <button data-shell="spaces" onclick="showTodayActiveSpaces()"><span class="ic">✿</span>Spaces</button>
+  <button class="cap" onclick="sleOpenCapture()" aria-label="Save a thought"><span class="ic">＋</span></button>
+  <button data-shell="community" onclick="showShellPage('community')"><span class="ic">♡</span>Community</button>
+  <button data-shell="profile" onclick="showShellPage('profile')"><span class="ic">◉</span>Profile</button>
 </nav>
 <div class="back-to-shell" id="backToShell"><button onclick="showShellPage('spaces')">← Back to My Spaces</button></div>
 
@@ -1841,6 +2051,7 @@ function sleExportData(){
       <div class="profile-row"><span>Active Spaces</span><button class="secondary-action" onclick="showShellPage('spaces')">Manage</button></div>
       <div class="profile-row"><span>Restart seasonal setup</span><button class="secondary-action" onclick="openOnboarding(true)">Restart</button></div>
       <div class="profile-row"><span>Storage</span><span id="sleSyncStatus">Synced to your account</span></div>
+      <div class="profile-row"><span>How this works</span><button class="secondary-action" onclick="openHelpGuide()">Open</button></div>
       <div class="profile-row"><span>Download my data</span><button class="secondary-action" onclick="sleExportData()">Download</button></div>
       <div class="profile-row"><span>Add to your phone</span><button class="secondary-action" onclick="sleInstall()">How</button></div>
       <div class="profile-row"><span>Signed in as <b id="sleAccountEmail"></b></span><button class="secondary-action" onclick="sleLogout()">Log out</button></div>
