@@ -1,0 +1,14 @@
+{
+  "name": "The Soft Life Era",
+  "short_name": "Soft Life",
+  "description": "A gentle daily home for living the softer life.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FEEEE8",
+  "theme_color": "#FEEEE8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

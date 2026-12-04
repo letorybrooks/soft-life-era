@@ -1118,23 +1118,35 @@ input,select,textarea{
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="theme-color" content="#FEEEE8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Soft Life Era">
+<style>
+:focus-visible{outline:2px solid #C16B62;outline-offset:3px;border-radius:6px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#shellToday.lowenergy .guide-banner,#shellToday.lowenergy #todayActiveSpacesSection,#shellToday.lowenergy .today-grid>.today-card:not(#todayHolding),#shellToday.lowenergy .today-welcome p{display:none!important}
+</style>
 </head>
 <body>
 
 <div id="authGate" style="position:fixed;inset:0;z-index:9999;background:#FEEEE8;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif">
-  <div style="background:white;padding:40px;border-radius:24px;max-width:380px;width:90%;box-shadow:0 26px 70px rgba(124,78,74,.13)">
+  <form id="authForm" onsubmit="authSubmit();return false" style="background:white;padding:40px;border-radius:24px;max-width:380px;width:90%;box-shadow:0 26px 70px rgba(124,78,74,.13)">
     <h1 style="font-family:Italiana;font-size:32px;margin:0 0 4px;color:#563D3B">Soft Life <span style="font-family:Parisienne;color:#C16B62;font-size:28px">Era</span></h1>
     <p id="authSubtitle" style="color:#888;font-size:13px;margin:0 0 24px">Welcome back.</p>
-    <input id="authEmail" type="email" placeholder="Email" style="width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #C98685;background:transparent;padding:10px 0;margin-bottom:16px;font-size:14px;outline:none">
-    <input id="authPassword" type="password" placeholder="Password" style="width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #C98685;background:transparent;padding:10px 0;margin-bottom:20px;font-size:14px;outline:none">
-    <button id="authSubmitBtn" onclick="authSubmit()" style="width:100%;background:#C16B62;color:white;border:0;border-radius:999px;padding:12px;font-size:14px;cursor:pointer">Log in</button>
-    <p id="authError" style="color:#C16B62;font-size:12px;margin-top:12px;min-height:16px"></p>
-    <p style="font-size:12px;color:#888;margin-top:16px;text-align:center">
-      <span id="authToggleText">New here?</span> <a href="#" onclick="authToggleMode();return false" style="color:#C16B62">
-        <span id="authToggleLink">Create an account</span>
-      </a>
+    <input id="authEmail" type="email" autocomplete="email" aria-label="Email" placeholder="Email" style="width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #C98685;background:transparent;padding:10px 0;margin-bottom:16px;font-size:16px;outline:none">
+    <input id="authPassword" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" style="width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #C98685;background:transparent;padding:10px 0;margin-bottom:20px;font-size:16px;outline:none">
+    <button id="authSubmitBtn" type="submit" style="width:100%;background:#C16B62;color:white;border:0;border-radius:999px;padding:12px;font-size:14px;cursor:pointer">Log in</button>
+    <p id="authError" role="status" style="color:#C16B62;font-size:12px;margin-top:12px;min-height:16px"></p>
+    <p id="authForgotRow" style="font-size:12px;text-align:center;margin:0 0 8px"><a href="#" onclick="authSetMode('forgot');return false" style="color:#8d6d69">Forgot password?</a></p>
+    <p id="authToggleRow" style="font-size:12px;color:#888;margin-top:8px;text-align:center">
+      <span id="authToggleText">New here?</span> <a href="#" onclick="authToggleMode();return false" style="color:#C16B62"><span id="authToggleLink">Create an account</span></a>
     </p>
-  </div>
+    <p id="authBackRow" style="font-size:12px;text-align:center;margin-top:8px;display:none"><a href="#" onclick="authSetMode('login');return false" style="color:#C16B62">Back to log in</a></p>
+  </form>
 </div>
 
 <script>
@@ -1142,65 +1154,509 @@ const SUPABASE_URL = "https://cfktpsiudiwjtbolshvx.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNma3Rwc2l1ZGl3anRib2xzaHZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg2MDU4NTMsImV4cCI6MjEwNDE4MTg1M30._9w3eBwMYotXC8hvz9qWzUCS-bLuTLztwm-uxIKR3ec";
 const _sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+/* ===== Soft Life Era: auth + account-safe sync ===== */
 let _authMode = "login";
+let _uid = null;
+let _recovering = /type=recovery/.test(location.hash);
+const _LOCAL = "sle-local-";           // keys that stay on this device only (never synced)
+const _originalSetItem = Storage.prototype.setItem;
+const _originalRemoveItem = Storage.prototype.removeItem;
 
-function authToggleMode(){
-  _authMode = _authMode === "login" ? "signup" : "login";
-  document.getElementById("authSubtitle").textContent = _authMode === "login" ? "Welcome back." : "Begin, gently.";
-  document.getElementById("authSubmitBtn").textContent = _authMode === "login" ? "Log in" : "Create account";
-  document.getElementById("authToggleText").textContent = _authMode === "login" ? "New here?" : "Already have an account?";
-  document.getElementById("authToggleLink").textContent = _authMode === "login" ? "Create an account" : "Log in";
-  document.getElementById("authError").textContent = "";
+/* soft status toast */
+let _toastTimer = null;
+function _toast(msg, stay, ms){
+  let t = document.getElementById("sleToast");
+  if(!t){
+    t = document.createElement("div"); t.id = "sleToast"; t.setAttribute("role","status");
+    t.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:90vw;background:#563D3B;color:#fff;font:13px 'DM Sans',sans-serif;padding:11px 18px;border-radius:999px;z-index:10000;box-shadow:0 10px 30px rgba(86,61,59,.25);text-align:center";
+    (document.body||document.documentElement).appendChild(t);
+  }
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(_toastTimer);
+  t.onclick = () => { t.style.display = "none" };
+  if(!stay) _toastTimer = setTimeout(()=>{ t.style.display = "none" }, ms || 3000);
+}
+function _hideToast(){ const t = document.getElementById("sleToast"); if(t) t.style.display = "none" }
+
+/* encode/decode between localStorage strings and jsonb */
+function _encode(value){
+  let parsed;
+  try{ parsed = JSON.parse(value) }catch(e){ return { __raw: value } }
+  if(parsed === null || typeof parsed === "string") return { __raw: value };
+  return parsed;
+}
+function _decode(v){
+  if(v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 1 && "__raw" in v) return v.__raw;
+  if(typeof v === "string") return v;          // older rows stored raw text
+  return JSON.stringify(v);
+}
+function _deepEq(a,b){
+  if(a === b) return true;
+  if(typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every(k => _deepEq(a[k], b[k]));
+}
+function _sameValue(x,y){
+  if(x === y) return true;
+  try{ return _deepEq(JSON.parse(x), JSON.parse(y)) }catch(e){ return false }
+}
+
+/* save queue: remembers anything not yet saved to the account, retries until it is */
+function _getPending(){ try{ return JSON.parse(localStorage.getItem(_LOCAL+"pending")||"{}") }catch(e){ return {} } }
+function _setPending(p){ try{ _originalSetItem.call(localStorage, _LOCAL+"pending", JSON.stringify(p)) }catch(e){} }
+let _flushTimer = null, _flushing = false, _hadFailure = false;
+function _queue(key, op){
+  if(!_uid) return;
+  const p = _getPending(); p[key] = op; _setPending(p);
+  clearTimeout(_flushTimer); _flushTimer = setTimeout(_flush, 500);
+}
+async function _flush(){
+  if(_flushing || !_uid) return;
+  _flushing = true;
+  try{
+    const p = _getPending(); const keys = Object.keys(p);
+    if(!keys.length) return;
+    let failed = false;
+    for(const key of keys){
+      let error = null;
+      if(p[key] === "del"){
+        ({ error } = await _sb.from("kv_store").delete().eq("user_id", _uid).eq("key", key));
+      }else{
+        const cur = localStorage.getItem(key);
+        if(cur === null){ ({ error } = await _sb.from("kv_store").delete().eq("user_id", _uid).eq("key", key)); }
+        else { ({ error } = await _sb.from("kv_store").upsert({ user_id:_uid, key, value:_encode(cur), updated_at:new Date().toISOString() })); }
+      }
+      if(error){ failed = true; console.error("Sync failed for", key, error) }
+      else { const np = _getPending(); delete np[key]; _setPending(np) }
+    }
+    if(failed){
+      _hadFailure = true;
+      _toast("Couldn't save to your account yet. Your entries are safe on this device — we'll keep trying.", true);
+      clearTimeout(_flushTimer); _flushTimer = setTimeout(_flush, 15000);
+    } else if(_hadFailure){
+      _hadFailure = false; _toast("Back in sync ✓");
+    }
+    _updateSyncStatus();
+  } finally { _flushing = false }
+}
+function _updateSyncStatus(){
+  const el = document.getElementById("sleSyncStatus"); if(!el) return;
+  el.textContent = Object.keys(_getPending()).length ? "Saving…" : "Synced to your account";
+}
+window.addEventListener("online", () => { if(_uid) _flush() });
+window.addEventListener("pagehide", () => { if(_uid && Object.keys(_getPending()).length) _flush() });
+
+Storage.prototype.setItem = function(key, value){
+  try{ _originalSetItem.call(this, key, value) }
+  catch(e){
+    if(this === localStorage) _toast("This device is out of storage space, so your last entry may not have saved. Try deleting a voice note.", true);
+    return;
+  }
+  if(this === localStorage && !String(key).startsWith(_LOCAL)) _queue(key, "set");
+};
+Storage.prototype.removeItem = function(key){
+  _originalRemoveItem.call(this, key);
+  if(this === localStorage && !String(key).startsWith(_LOCAL)) _queue(key, "del");
+};
+/* Storage.clear is intentionally NOT synced: it is only used to wipe this device on log out. */
+
+/* voice notes: smaller files + 60s cap so they can't fill the device */
+if(window.MediaRecorder){
+  const _MR = window.MediaRecorder;
+  window.MediaRecorder = function(stream, opts){
+    const r = new _MR(stream, Object.assign({ audioBitsPerSecond: 24000 }, opts || {}));
+    const st = r.start.bind(r);
+    r.start = function(a){ st(a); setTimeout(() => { if(r.state === "recording") r.stop() }, 60000) };
+    return r;
+  };
+  window.MediaRecorder.isTypeSupported = _MR.isTypeSupported ? _MR.isTypeSupported.bind(_MR) : () => false;
+}
+
+/* ===== sign in / out ===== */
+function authSetMode(mode){
+  _authMode = mode;
+  const $ = id => document.getElementById(id);
+  const cfg = {
+    login:   ["Welcome back.", "Log in", true, true, true, "New here?", "Create an account"],
+    signup:  ["Begin, gently.", "Create account", true, true, false, "Already have an account?", "Log in"],
+    forgot:  ["We'll email you a link to reset it.", "Send reset link", false, false, false, "", ""],
+    recovery:["Choose a new password.", "Save new password", false, true, false, "", ""]
+  }[mode];
+  $("authSubtitle").textContent = cfg[0];
+  $("authSubmitBtn").textContent = cfg[1];
+  $("authEmail").style.display = (mode === "recovery") ? "none" : "";
+  $("authPassword").style.display = cfg[3] ? "" : "none";
+  $("authPassword").placeholder = mode === "recovery" ? "New password (8+ characters)" : "Password";
+  $("authPassword").autocomplete = (mode === "login") ? "current-password" : "new-password";
+  $("authForgotRow").style.display = cfg[4] ? "" : "none";
+  $("authToggleRow").style.display = (mode === "login" || mode === "signup") ? "" : "none";
+  $("authBackRow").style.display = mode === "forgot" ? "" : "none";
+  $("authToggleText").textContent = cfg[5]; $("authToggleLink").textContent = cfg[6];
+  $("authError").textContent = "";
+}
+function authToggleMode(){ authSetMode(_authMode === "login" ? "signup" : "login") }
+
+function _wipeDevice(){ try{ localStorage.clear(); sessionStorage.clear() }catch(e){} }
+
+/* If a different person signs in on this browser, clear the previous person's data first. */
+function _prepareAccount(user){
+  _uid = user.id;
+  const last = localStorage.getItem(_LOCAL+"uid");
+  let wiped = false;
+  if(last && last !== user.id){ _wipeDevice(); wiped = true }
+  _originalSetItem.call(localStorage, _LOCAL+"uid", user.id);
+  _originalSetItem.call(localStorage, _LOCAL+"email", user.email || "");
+  return wiped;
+}
+
+async function hydrateFromSupabase(){
+  if(!_uid) return false;
+  const { data: rows, error } = await _sb.from("kv_store").select("key, value").eq("user_id", _uid);
+  if(error){ console.error("Hydrate failed:", error); _toast("Couldn't load your saved data. Check your connection and refresh.", true); return false }
+  const pend = _getPending(); let changed = false;
+  (rows || []).forEach(row => {
+    if(row.key in pend) return;                   // unsaved local changes win
+    const str = _decode(row.value);
+    const cur = localStorage.getItem(row.key);
+    if(cur === null || !_sameValue(cur, str)){ _originalSetItem.call(localStorage, row.key, str); changed = true }
+  });
+  return changed;
+}
+
+function _reloadOnce(){
+  const last = Number(sessionStorage.getItem("sle-reloaded") || 0);
+  if(Date.now() - last < 15000) return;           // loop guard
+  sessionStorage.setItem("sle-reloaded", String(Date.now()));
+  location.reload();
 }
 
 async function authSubmit(){
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  const errEl = document.getElementById("authError");
+  const emailEl = document.getElementById("authEmail"), pwEl = document.getElementById("authPassword");
+  const errEl = document.getElementById("authError"), btn = document.getElementById("authSubmitBtn");
+  const email = emailEl.value.trim(), password = pwEl.value;
   errEl.textContent = "";
-  if(!email || !password){ errEl.textContent = "Enter an email and password."; return }
 
+  if(_authMode === "forgot"){
+    if(!email){ errEl.textContent = "Enter your email."; return }
+    btn.disabled = true;
+    const { error } = await _sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    btn.disabled = false;
+    errEl.textContent = error ? error.message : "If that email has an account, a reset link is on its way. Check your inbox.";
+    return;
+  }
+  if(_authMode === "recovery"){
+    if(password.length < 8){ errEl.textContent = "Use at least 8 characters."; return }
+    btn.disabled = true;
+    const { error } = await _sb.auth.updateUser({ password });
+    btn.disabled = false;
+    if(error){ errEl.textContent = error.message; return }
+    _recovering = false; history.replaceState(null, "", location.pathname);
+    const { data: { session } } = await _sb.auth.getSession();
+    if(session){ _prepareAccount(session.user); await hydrateFromSupabase(); }
+    location.reload(); return;
+  }
+
+  if(!email || !password){ errEl.textContent = "Enter an email and password."; return }
+  if(_authMode === "signup" && password.length < 8){ errEl.textContent = "Use at least 8 characters."; return }
+  btn.disabled = true; const label = btn.textContent; btn.textContent = "One moment…";
   const fn = _authMode === "login" ? _sb.auth.signInWithPassword.bind(_sb.auth) : _sb.auth.signUp.bind(_sb.auth);
   const { data, error } = await fn({ email, password });
+  btn.disabled = false; btn.textContent = label;
 
   if(error){ errEl.textContent = error.message; return }
   if(!data.session){ errEl.textContent = "Check your email to confirm your account, then log in."; return }
 
+  _prepareAccount(data.session.user);
   await hydrateFromSupabase();
-  document.getElementById("authGate").style.display = "none";
+  sessionStorage.removeItem("sle-reloaded");
+  location.reload();                               // draw every page from the freshly loaded data
 }
 
-async function hydrateFromSupabase(){
-  const { data: { user } } = await _sb.auth.getUser();
-  if(!user) return;
-  const { data: rows, error } = await _sb.from("kv_store").select("key, value").eq("user_id", user.id);
-  if(error){ console.error("Hydrate failed:", error); return }
-  (rows || []).forEach(row => {
-    _originalSetItem.call(localStorage, row.key, JSON.stringify(row.value));
-  });
-}
-
-const _originalSetItem = Storage.prototype.setItem;
-Storage.prototype.setItem = function(key, value){
-  _originalSetItem.call(this, key, value);
-  if(this === localStorage){
-    _sb.auth.getUser().then(({ data: { user } }) => {
-      if(!user) return;
-      let parsed;
-      try { parsed = JSON.parse(value) } catch(e) { parsed = value }
-      _sb.from("kv_store").upsert({ user_id: user.id, key, value: parsed, updated_at: new Date().toISOString() })
-        .then(({ error }) => { if(error) console.error("Sync failed for", key, error) });
-    });
+async function sleLogout(){
+  _toast("Saving your latest entries…", true);
+  clearTimeout(_flushTimer);
+  if(Object.keys(_getPending()).length){
+    await Promise.race([_flush(), new Promise(r => setTimeout(r, 6000))]);
   }
-};
+  if(Object.keys(_getPending()).length){
+    _toast("Some entries haven't saved yet, so you're staying signed in. Try again when you're online.", true);
+    return;
+  }
+  await _sb.auth.signOut();
+  _uid = null; _wipeDevice();
+  location.reload();
+}
+
+_sb.auth.onAuthStateChange((event, session) => {
+  if(event === "SIGNED_OUT"){ _uid = null }
+  if(event === "PASSWORD_RECOVERY"){ _recovering = true; document.getElementById("authGate").style.display = "flex"; authSetMode("recovery") }
+});
 
 document.addEventListener("DOMContentLoaded", async () => {
   const { data: { session } } = await _sb.auth.getSession();
+  if(_recovering){ document.getElementById("authGate").style.display = "flex"; authSetMode("recovery"); return }
   if(session){
-    await hydrateFromSupabase();
+    const wiped = _prepareAccount(session.user);
+    const changed = await hydrateFromSupabase();
     document.getElementById("authGate").style.display = "none";
+    const em = document.getElementById("sleAccountEmail"); if(em) em.textContent = session.user.email || "";
+    _updateSyncStatus();
+    if(changed || wiped) _reloadOnce();
+    else if(Object.keys(_getPending()).length) _flush();
   }
 });
+</script>
+
+
+<script>
+/* ===== soft dialogs: replace browser alert / prompt / confirm ===== */
+function sleNotice(msg){ _toast(String(msg), false, Math.min(9000, Math.max(3200, String(msg).length * 55))) }
+function sleDialog(opts){
+  return new Promise(resolve => {
+    const prev = document.activeElement;
+    const wrap = document.createElement("div");
+    wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-modal","true"); wrap.setAttribute("aria-label", opts.title || "Please confirm");
+    wrap.style.cssText = "position:fixed;inset:0;z-index:10001;background:rgba(86,61,59,.35);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'DM Sans',sans-serif";
+    const card = document.createElement("div");
+    card.style.cssText = "background:#fff;border-radius:24px;padding:28px;max-width:420px;width:100%;box-shadow:0 26px 70px rgba(124,78,74,.25);color:#563D3B";
+    const p = document.createElement("p"); p.style.cssText = "margin:0 0 16px;font-size:15px;line-height:1.5"; p.textContent = opts.message || ""; card.appendChild(p);
+    let input = null;
+    if(opts.input){
+      input = document.createElement("input"); input.type = opts.type || "text"; input.value = opts.value == null ? "" : String(opts.value);
+      input.setAttribute("aria-label", opts.message || "Value");
+      input.style.cssText = "width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #C98685;background:transparent;padding:10px 0;margin-bottom:18px;font-size:16px;outline:none;color:#563D3B";
+      card.appendChild(input);
+    }
+    const row = document.createElement("div"); row.style.cssText = "display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = opts.cancelText || "Cancel";
+    cancel.style.cssText = "background:transparent;border:1px solid #C98685;color:#8d6d69;border-radius:999px;padding:10px 20px;font-size:14px;cursor:pointer";
+    const ok = document.createElement("button"); ok.type = "button"; ok.textContent = opts.okText || "OK";
+    ok.style.cssText = "background:#C16B62;border:0;color:#fff;border-radius:999px;padding:10px 22px;font-size:14px;cursor:pointer";
+    row.appendChild(cancel); row.appendChild(ok); card.appendChild(row); wrap.appendChild(card); document.body.appendChild(wrap);
+    const done = v => { wrap.remove(); document.removeEventListener("keydown", onKey, true); try{ prev && prev.focus && prev.focus() }catch(e){} resolve(v) };
+    const accept = () => done(opts.input ? input.value : true);
+    const reject = () => done(opts.input ? null : false);
+    const onKey = e => { if(e.key === "Escape"){ e.preventDefault(); reject() } else if(e.key === "Enter" && (opts.input || document.activeElement === ok)){ e.preventDefault(); accept() } };
+    document.addEventListener("keydown", onKey, true);
+    ok.onclick = accept; cancel.onclick = reject;
+    wrap.addEventListener("mousedown", e => { if(e.target === wrap) reject() });
+    (input || ok).focus(); if(input) input.select();
+  });
+}
+function slePrompt(message, value){ return sleDialog({ message, input:true, value, okText:"Save" }) }
+function sleConfirm(message){
+  const m = String(message);
+  const del = /^(delete|remove)/i.test(m);
+  return sleDialog({ message:m, okText: del ? "Yes, remove it" : "Yes", cancelText:"Keep it" });
+}
+</script>
+
+
+<script>
+/* ===== Content you control: paste real links here when they're ready =====
+   Audio: put a direct audio file URL (.mp3/.m4a) for any Space title below.
+   Community: paste your community platform link between the quotes. */
+const SLE_COMMUNITY_URL = "";
+const SLE_AUDIO_URLS = {
+  /* "Home & Heart": "https://.../home-heart.mp3", */
+};
+const SLE_DAILY_AUDIO_URL = "";
+
+function sleAudioBlock(title){
+  const url = SLE_AUDIO_URLS[title];
+  if(url) return `<div class="meditation"><b>${title} Guided Audio</b><br><audio controls preload="none" src="${url}" style="width:100%;margin-top:10px"></audio></div>`;
+  return `<div class="meditation"><b>${title} Guided Audio</b><br><small>Guided audio for this Space is coming soon.</small></div>`;
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const d = document.getElementById("dailyAudioPlaceholder");
+  if(d && SLE_DAILY_AUDIO_URL){ d.style.display = ""; d.innerHTML = `<audio controls preload="none" src="${SLE_DAILY_AUDIO_URL}" style="width:100%"></audio>` }
+  const c = document.getElementById("communityLinkRow");
+  if(c && SLE_COMMUNITY_URL){ c.innerHTML = `<a class="primary-action" href="${SLE_COMMUNITY_URL}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Join the community →</a>` }
+});
+
+/* ===== install to phone + offline shell ===== */
+let _installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); _installEvt = e });
+async function sleInstall(){
+  if(_installEvt){ _installEvt.prompt(); _installEvt = null; return }
+  sleNotice("On iPhone: tap the Share icon in Safari, then 'Add to Home Screen'. On Android: open the ⋮ menu in Chrome, then 'Install app'.");
+}
+if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+
+/* ===== accessibility pass: labels, roles, keyboard ===== */
+function sleA11yPass(){
+  document.querySelectorAll("input,textarea,select").forEach(el => {
+    if(el.type === "hidden" || el.getAttribute("aria-label") || el.getAttribute("aria-labelledby")) return;
+    if(el.id && document.querySelector(`label[for="${el.id}"]`)) return;
+    if(el.closest("label")) return;
+    let t = el.getAttribute("placeholder") || el.getAttribute("title") || (el.previousElementSibling && el.previousElementSibling.tagName === "LABEL" && el.previousElementSibling.textContent) || "";
+    if(!t.trim() && el.id) t = el.id.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[-_]+/g, " ").toLowerCase();
+    if(t.trim()) el.setAttribute("aria-label", t.trim().slice(0, 80));
+  });
+  document.querySelectorAll("button").forEach(b => {
+    if(b.getAttribute("aria-label") || b.textContent.trim()) return;
+    const t = b.getAttribute("title"); if(t) b.setAttribute("aria-label", t);
+  });
+  document.querySelectorAll("[onclick]:not(button):not(a):not(input):not(select):not(textarea):not([role])").forEach(el => {
+    el.setAttribute("role", "button"); if(!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+  });
+  const nav = document.getElementById("sleShellNav"); if(nav && !nav.getAttribute("aria-label")){ nav.setAttribute("aria-label", "Main"); nav.setAttribute("role", "navigation") }
+  document.querySelectorAll(".sle-shell-links button").forEach(b => { if(b.classList.contains("active")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current") });
+}
+document.addEventListener("keydown", e => {
+  const el = e.target;
+  if((e.key === "Enter" || e.key === " ") && el && el.getAttribute && el.getAttribute("role") === "button" && el.tagName !== "BUTTON"){ e.preventDefault(); el.click() }
+});
+let _a11yT = null;
+document.addEventListener("DOMContentLoaded", () => {
+  sleA11yPass();
+  new MutationObserver(() => { clearTimeout(_a11yT); _a11yT = setTimeout(sleA11yPass, 200) })
+    .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+});
+</script>
+
+
+<script>
+/* ===== local-date helpers (the old code used UTC, which flips "today" at 7pm Eastern) ===== */
+function sleISO(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0") }
+function sleToday(){ return sleISO(new Date()) }
+function _sleJ(k,fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb }catch(e){ return fb } }
+
+/* ===== Today: what you're holding ===== */
+function sleHolding(){
+  const out = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayStr = sleISO(today);
+  const fmtDay = d => { const k = sleISO(d); if(k === todayStr) return "Today"; const t = new Date(today); t.setDate(t.getDate()+1); if(k === sleISO(t)) return "Tomorrow"; return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}) };
+  const fmtTime = t => { if(!t) return ""; const [h,m] = t.split(":").map(Number); return (h%12||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM") };
+
+  // appointments, next 7 days
+  try{
+    const evs = getCalendarEvents(); const rows = [];
+    for(let i=0;i<7;i++){ const d = new Date(today); d.setDate(d.getDate()+i);
+      eventsForDate(evs,d).forEach(e => rows.push({ d, e })) }
+    rows.sort((a,b) => a.d - b.d || (a.e.time||"99").localeCompare(b.e.time||"99"));
+    rows.forEach(r => out.push({ icon:"🗓", text:r.e.title + (r.e.person ? " · "+r.e.person : ""), meta:fmtDay(r.d)+(r.e.time ? " · "+fmtTime(r.e.time) : ""), go:"openSpace('home')", group:"events" }));
+  }catch(e){}
+
+  // bills not yet paid, due within 7 days or overdue
+  try{
+    const week = new Date(today); week.setDate(week.getDate()+7); const weekStr = sleISO(week);
+    _sleJ("sle-house-expenses",[]).filter(x => x.status !== "Paid" && x.due && x.due <= weekStr)
+      .sort((a,b) => a.due.localeCompare(b.due))
+      .forEach(x => out.push({ icon:"💸", text:x.name+(x.amount ? " · "+Number(x.amount).toLocaleString("en-US",{style:"currency",currency:"USD"}) : ""),
+        meta: x.due < todayStr ? "Was due "+x.due : "Due "+fmtDay(new Date(x.due+"T00:00:00")), go:"openSpace('money')", group:"bills" }));
+  }catch(e){}
+
+  // steps due this week or earlier
+  try{
+    const week = new Date(today); week.setDate(week.getDate()+7); const weekStr = sleISO(week);
+    _sleJ("sle-career-plan",[]).filter(x => !x.done && x.date && x.date <= weekStr)
+      .sort((a,b) => a.date.localeCompare(b.date))
+      .forEach(x => out.push({ icon:"🪜", text:x.title, meta: x.date < todayStr ? "Was planned for "+x.date : "Planned "+fmtDay(new Date(x.date+"T00:00:00")), go:"openSpace('purpose')", group:"steps" }));
+  }catch(e){}
+
+  // grocery list
+  try{
+    const g = _sleJ("sle-home-grocery",[]).filter(x => !x.done);
+    if(g.length) out.push({ icon:"🛒", text:"Grocery list", meta:g.length+(g.length===1?" item":" items")+" waiting", go:"openSpace('home')", group:"grocery" });
+  }catch(e){}
+  return out;
+}
+function renderHolding(){
+  const list = document.getElementById("holdingList"); if(!list) return;
+  const low = !!localStorage.getItem("sle-low-energy-"+sleToday());
+  const all = sleHolding();
+  const shown = low ? all.slice(0,1) : all.slice(0,5);
+  const title = document.getElementById("holdingTitle");
+  if(title) title.textContent = low ? "Just this one thing. Everything else can wait." : "Held here, so you don't have to hold it in your head.";
+  const esc2 = t => String(t).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+  if(!shown.length){
+    list.innerHTML = `<div class="today-priority"><span><b>Nothing is waiting on you right now.</b><br><small>${low ? "Water, a snack, or rest all count today." : "That's allowed. Enjoy it."}</small></span></div>`;
+  } else {
+    list.innerHTML = shown.map(r => `<div class="today-priority"><span>${r.icon} <b>${esc2(r.text)}</b><br><small>${esc2(r.meta)}</small></span><button class="tiny-btn" onclick="${r.go}">Open</button></div>`).join("")
+      + (all.length > shown.length ? `<div class="today-priority"><span><small>+ ${all.length-shown.length} more are being held in their Spaces. You don't need to look at them yet.</small></span></div>` : "");
+  }
+  const btn = document.getElementById("lowEnergyBtn"); if(btn) btn.textContent = low ? "Show everything again" : "🌙 Low-energy day";
+  const sec = document.getElementById("shellToday"); if(sec) sec.classList.toggle("lowenergy", low);
+}
+function toggleLowEnergy(){
+  const k = "sle-low-energy-"+sleToday();
+  if(localStorage.getItem(k)){ localStorage.setItem(k, ""); } else { localStorage.setItem(k, "1"); sleNotice("Low-energy day is on. Just one thing is showing. You can turn it off anytime.") }
+  renderHolding();
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const _ssp = showShellPage;
+  showShellPage = function(p){ const r = _ssp.apply(this, arguments); if(p === "today") renderHolding(); return r };
+  renderHolding();
+});
+
+/* ===== Look back: past days + weekly recap (no streaks, no gaps shown) ===== */
+function sleSheet(title, html){
+  const prev = document.activeElement;
+  const wrap = document.createElement("div");
+  wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-modal","true"); wrap.setAttribute("aria-label", title);
+  wrap.style.cssText = "position:fixed;inset:0;z-index:10001;background:rgba(86,61,59,.35);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'DM Sans',sans-serif";
+  wrap.innerHTML = `<div style="background:#fff;border-radius:24px;padding:28px;max-width:560px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 26px 70px rgba(124,78,74,.25);color:#563D3B">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px"><h2 style="font-family:Italiana,serif;font-weight:400;font-size:30px;margin:0">${title}</h2>
+    <button type="button" id="sleSheetClose" style="background:transparent;border:1px solid #C98685;color:#8d6d69;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:13px">Close</button></div>${html}</div>`;
+  document.body.appendChild(wrap);
+  const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey, true); try{ prev && prev.focus && prev.focus() }catch(e){} };
+  const onKey = e => { if(e.key === "Escape") close() };
+  document.addEventListener("keydown", onKey, true);
+  wrap.querySelector("#sleSheetClose").onclick = close;
+  wrap.addEventListener("mousedown", e => { if(e.target === wrap) close() });
+  wrap.querySelector("#sleSheetClose").focus();
+}
+function openPastDays(){
+  const esc2 = t => String(t).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+  const days = [];
+  for(let i=0;i<30;i++){
+    const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-i); const k = sleISO(d);
+    const rec = _sleJ("sle-daily-record-"+k, null);
+    const feeling = (rec && rec.feeling) || localStorage.getItem("sle-today-feeling-"+k) || "";
+    const refl = (rec && rec.reflection) || localStorage.getItem("sle-guide-response-"+k) || "";
+    const ev = _sleJ("sle-evening-"+k, {});
+    const steps = rec && Array.isArray(rec.actions) ? rec.actions.filter(a => a.done).length : 0;
+    if(feeling || refl || ev.good || ev.release || ev.gratitude || steps) days.push({ k, d, i, feeling, refl, ev, steps });
+  }
+  const week = days.filter(x => x.i < 7);
+  let recap;
+  if(!week.length){
+    recap = `<p style="margin:0 0 6px"><b>Nothing to look back on yet, and that's fine.</b></p><p style="margin:0;font-size:14px;color:#8d6d69">Your days will gather here as you move through them.</p>`;
+  } else {
+    const counts = {}; week.forEach(x => { if(x.feeling) counts[x.feeling] = (counts[x.feeling]||0)+1 });
+    const top = Object.entries(counts).sort((a,b) => b[1]-a[1]).map(x => x[0]).slice(0,2);
+    const steps = week.reduce((n,x) => n+x.steps, 0);
+    const goods = week.map(x => x.ev && x.ev.good).filter(Boolean).slice(0,3);
+    recap = `<p style="margin:0 0 6px"><b>This week you showed up on ${week.length} ${week.length===1?"day":"days"}.</b></p>
+      <p style="margin:0 0 8px;font-size:14px;color:#8d6d69">${top.length ? "You reached for "+top.map(esc2).join(" and ")+". " : ""}${steps ? "You completed "+steps+" small "+(steps===1?"step":"steps")+"." : ""}</p>
+      ${goods.length ? `<p style="margin:0 0 4px;font-size:13px;color:#8d6d69">What felt good:</p>`+goods.map(g => `<p style="margin:0 0 4px;font-size:14px">“${esc2(g)}”</p>`).join("") : ""}`;
+  }
+  const list = days.map(x => `<div style="border-top:1px solid #F9D3D0;padding:14px 0">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#8d6d69"><b style="color:#563D3B">${x.d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</b>
+      ${x.feeling ? `<span style="background:#FEEEE8;border-radius:999px;padding:3px 12px;color:#C16B62">${esc2(x.feeling)}</span>` : ""}
+      ${x.steps ? `<span>${x.steps} small ${x.steps===1?"step":"steps"} done</span>` : ""}</div>
+      ${x.refl ? `<p style="margin:8px 0 0;font-size:14px;line-height:1.5">${esc2(x.refl)}</p>` : ""}
+      ${x.ev.good ? `<p style="margin:6px 0 0;font-size:13px;color:#8d6d69">Good: ${esc2(x.ev.good)}</p>` : ""}
+      ${x.ev.gratitude ? `<p style="margin:4px 0 0;font-size:13px;color:#8d6d69">Grateful: ${esc2(x.ev.gratitude)}</p>` : ""}</div>`).join("");
+  sleSheet("My Soft Life Journal", `<div style="background:#FEEEE8;border-radius:18px;padding:18px;margin-bottom:12px">${recap}</div>${list}`);
+}
+
+/* ===== download my data ===== */
+function sleExportData(){
+  const data = {};
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i); if(k.startsWith("sle-local-")) continue;
+    const v = localStorage.getItem(k); try{ data[k] = JSON.parse(v) }catch(e){ data[k] = v }
+  }
+  const blob = new Blob([JSON.stringify({ exportedAt:new Date().toISOString(), app:"The Soft Life Era", data }, null, 2)], { type:"application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "soft-life-era-my-data-"+sleToday()+".json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  sleNotice("Your data has been downloaded.");
+}
 </script>
 
 
@@ -1264,6 +1720,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       </div>
     </section>
 
+    <section class="today-card" id="todayHolding" style="grid-column:1/-1">
+      <div class="eyebrow">What you're holding</div><h3 id="holdingTitle">Held here, so you don't have to hold it in your head.</h3>
+      <div class="today-priorities" id="holdingList"></div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="secondary-action" id="lowEnergyBtn" onclick="toggleLowEnergy()">🌙 Low-energy day</button>
+        <button class="secondary-action" onclick="openPastDays()">Look back →</button>
+      </div>
+    </section>
+
     <section class="today-card" id="todayActiveSpacesSection" style="grid-column:1/-1">
       <div class="eyebrow">My Spaces</div><h3>The areas you’re tending in this season</h3>
       <p>You chose these spaces because they deserve support right now. You can swap them anytime.</p>
@@ -1287,7 +1752,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <button onclick="playDailyGuideAudio(this)">▶</button>
       <h3 id="dailyGuideAudioTitle">Listen to today’s guidance</h3>
       <p id="dailyGuideAudioCopy">A short audio can live here. For now, this prototype shows where your Loom or future Supabase-hosted guide will play.</p>
-      <div class="scope-note" id="dailyAudioPlaceholder">Audio placeholder · Loom-ready</div>
+      <div class="scope-note" id="dailyAudioPlaceholder" style="display:none"></div>
     </div>
   </div>
 
@@ -1338,9 +1803,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 <section id="shellCommunity" class="shell-page">
   <div class="community-placeholder">
-    <div class="eyebrow">Free Community</div>
+    <div class="eyebrow">Free Community · Opening soon</div>
     <h2>Learn, ask, share, connect.</h2>
-    <p>This is the trust-building community layer: short teachings, tools, questions, conversations, and basic interaction. It can later connect to your chosen community platform without cluttering the daily dashboard.</p>
+    <p>The community is being prepared. This is a preview of what you'll find here: short teachings, tools, questions, and a gentle place to share. Nothing here asks anything of you yet.</p>
+    <p id="communityLinkRow" style="margin-top:14px"></p>
     <div class="space-picker-grid" style="margin-top:18px">
       <div class="pick-space"><div class="icon">💬</div><h3>Ask & Discuss</h3><p>Questions, reflections, shared experiences, and community conversation.</p></div>
       <div class="pick-space"><div class="icon">🧰</div><h3>Tool of the Week</h3><p>Introduce practical tools from the CRWL / Soft Life ecosystem.</p></div>
@@ -1353,11 +1819,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 <section id="shellProfile" class="shell-page">
   <div class="profile-card">
     <div class="eyebrow">Profile</div><h2>Your Soft Life settings</h2>
-    <p style="font-size:10px;color:#8d6d69">This prototype keeps settings in your browser. Supabase can later sync them across devices.</p>
+    <p style="font-size:10px;color:#8d6d69">Your entries save to your account and follow you across devices.</p>
     <div class="profile-options">
       <div class="profile-row"><span>Active Spaces</span><button class="secondary-action" onclick="showShellPage('spaces')">Manage</button></div>
       <div class="profile-row"><span>Restart seasonal setup</span><button class="secondary-action" onclick="openOnboarding(true)">Restart</button></div>
-      <div class="profile-row"><span>Storage</span><span>Browser only · Supabase-ready</span></div>
+      <div class="profile-row"><span>Storage</span><span id="sleSyncStatus">Synced to your account</span></div>
+      <div class="profile-row"><span>Download my data</span><button class="secondary-action" onclick="sleExportData()">Download</button></div>
+      <div class="profile-row"><span>Add to your phone</span><button class="secondary-action" onclick="sleInstall()">How</button></div>
+      <div class="profile-row"><span>Signed in as <b id="sleAccountEmail"></b></span><button class="secondary-action" onclick="sleLogout()">Log out</button></div>
     </div>
   </div>
 </section>
@@ -2031,7 +2500,7 @@ function roomHTML(id,d){
  let mods=d.mods.map((m,i)=>moduleHTML(id,i,m[0],m[1])).join("");
  return `<button class="back" onclick="showSoftLifeMap()">← Back to the Map</button>
  <div class="work-head"><div><div class="eyebrow">${d.sub}</div><h2>${d.title}</h2></div><div><p>${d.intro}</p>
- <div class="meditation"><button onclick="this.textContent=this.textContent==='▶'?'Ⅱ':'▶'">▶</button><b>${d.title} Guided Audio</b><br><small>Recorded meditation / reflection audio placeholder</small></div></div></div>
+ ${sleAudioBlock(d.title)}</div></div>
  <div class="module-grid"><div class="visual-review" id="${id}VisualReview"></div>${mods}</div>`
 }
 function showSoftLifeMap(){
@@ -2189,9 +2658,9 @@ function renderEntries(room){
  }
 }
 function addEntry(room,i){const input=document.getElementById(`${room}-${i}-input`),v=input.value.trim();if(!v)return;let a=getEntries(room,i);a.push(v);localStorage.setItem(key(room,i),JSON.stringify(a));input.value="";renderEntries(room)}
-function editEntry(room,i,n){let a=getEntries(room,i),v=prompt("Edit this entry:",a[n]);if(v!==null&&v.trim()){a[n]=v.trim();localStorage.setItem(key(room,i),JSON.stringify(a));renderEntries(room)}}
-function deleteEntry(room,i,n){if(!confirm("Remove this entry?"))return;let a=getEntries(room,i);a.splice(n,1);localStorage.setItem(key(room,i),JSON.stringify(a));renderEntries(room)}
-function esc(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+async function editEntry(room,i,n){let a=getEntries(room,i),v=await slePrompt("Edit this entry:",a[n]);if(v!==null&&v.trim()){a[n]=v.trim();localStorage.setItem(key(room,i),JSON.stringify(a));renderEntries(room)}}
+async function deleteEntry(room,i,n){if(!await sleConfirm("Remove this entry?"))return;let a=getEntries(room,i);a.splice(n,1);localStorage.setItem(key(room,i),JSON.stringify(a));renderEntries(room)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 
 let calCursor = new Date();
 calCursor.setDate(1);
@@ -2284,7 +2753,7 @@ function closeEventModal(){document.getElementById("eventModal").classList.remov
 function saveEvent(){
   const title=document.getElementById("eventTitle").value.trim();
   const date=document.getElementById("eventDate").value;
-  if(!title||!date){alert("Please add an event title and date.");return}
+  if(!title||!date){sleNotice("Please add an event title and date.");return}
   let events=getCalendarEvents();
   const payload={
     id:editingEventId||String(Date.now()),
@@ -2300,9 +2769,9 @@ function saveEvent(){
   } else events.push(payload);
   saveCalendarEvents(events); closeEventModal(); renderCalendar();
 }
-function deleteCurrentEvent(){
+async function deleteCurrentEvent(){
   if(!editingEventId)return;
-  if(!confirm("Delete this family calendar event?"))return;
+  if(!await sleConfirm("Delete this family calendar event?"))return;
   const events=getCalendarEvents().filter(x=>x.id!==editingEventId);
   saveCalendarEvents(events); closeEventModal(); renderCalendar();
 }
@@ -2354,8 +2823,8 @@ function addGroceryItem(){
  const arr=getGrocery();arr.push({id:String(Date.now()),text:inp.value.trim(),category:cat.value,done:false});saveGrocery(arr);inp.value="";renderGrocery()
 }
 function toggleGrocery(id){let a=getGrocery(),x=a.find(v=>v.id===id);if(x)x.done=!x.done;saveGrocery(a);renderGrocery()}
-function editGrocery(id){let a=getGrocery(),x=a.find(v=>v.id===id);if(!x)return;let n=prompt("Edit grocery item:",x.text);if(n!==null&&n.trim()){x.text=n.trim();saveGrocery(a);renderGrocery()}}
-function deleteGrocery(id){if(!confirm("Delete this grocery item?"))return;saveGrocery(getGrocery().filter(x=>x.id!==id));renderGrocery()}
+async function editGrocery(id){let a=getGrocery(),x=a.find(v=>v.id===id);if(!x)return;let n=await slePrompt("Edit grocery item:",x.text);if(n!==null&&n.trim()){x.text=n.trim();saveGrocery(a);renderGrocery()}}
+async function deleteGrocery(id){if(!await sleConfirm("Delete this grocery item?"))return;saveGrocery(getGrocery().filter(x=>x.id!==id));renderGrocery()}
 function renderGrocery(){
  const root=document.getElementById("groceryGroups");if(!root)return;
  const arr=getGrocery(), cats=["Produce","Protein","Dairy","Pantry","Frozen","Household","Other"];
@@ -2375,14 +2844,14 @@ function addRhythm(){
  const a=getRhythm();a.push({id:String(Date.now()),task:task.value.trim(),person:person.value.trim(),freq:freq.value,done:false});saveRhythm(a);task.value="";person.value="";renderRhythm()
 }
 function toggleRhythm(id){let a=getRhythm(),x=a.find(v=>v.id===id);if(x)x.done=!x.done;saveRhythm(a);renderRhythm()}
-function editRhythm(id){
+async function editRhythm(id){
  let a=getRhythm(),x=a.find(v=>v.id===id);if(!x)return;
- let task=prompt("Edit responsibility:",x.task);if(task===null)return;
- let person=prompt("Assigned to:",x.person||"");if(person===null)return;
- let freq=prompt("Frequency (Daily / Weekly / Biweekly / Monthly / As needed):",x.freq);if(freq===null)return;
+ let task=await slePrompt("Edit responsibility:",x.task);if(task===null)return;
+ let person=await slePrompt("Assigned to:",x.person||"");if(person===null)return;
+ let freq=await slePrompt("Frequency (Daily / Weekly / Biweekly / Monthly / As needed):",x.freq);if(freq===null)return;
  if(task.trim()){x.task=task.trim();x.person=person.trim();x.freq=freq.trim()||x.freq;saveRhythm(a);renderRhythm()}
 }
-function deleteRhythm(id){if(!confirm("Delete this responsibility?"))return;saveRhythm(getRhythm().filter(x=>x.id!==id));renderRhythm()}
+async function deleteRhythm(id){if(!await sleConfirm("Delete this responsibility?"))return;saveRhythm(getRhythm().filter(x=>x.id!==id));renderRhythm()}
 function mapFreqToRepeat(freq){
  if(freq==="Weekly")return "weekly";
  if(freq==="Monthly")return "monthly";
@@ -2409,16 +2878,16 @@ function addActivity(){
  const a=getActivities();a.push({id:String(Date.now()),person:person.value.trim(),name:name.value.trim(),schedule:schedule.value.trim(),location:location.value.trim(),notes:notes.value.trim()});saveActivities(a);
  [person,name,schedule,location,notes].forEach(x=>x.value="");renderActivities()
 }
-function editActivity(id){
+async function editActivity(id){
  let a=getActivities(),x=a.find(v=>v.id===id);if(!x)return;
- let name=prompt("Activity:",x.name);if(name===null)return;
- let person=prompt("Person / child:",x.person||"");if(person===null)return;
- let schedule=prompt("Schedule:",x.schedule||"");if(schedule===null)return;
- let location=prompt("Location:",x.location||"");if(location===null)return;
- let notes=prompt("Notes:",x.notes||"");if(notes===null)return;
+ let name=await slePrompt("Activity:",x.name);if(name===null)return;
+ let person=await slePrompt("Person / child:",x.person||"");if(person===null)return;
+ let schedule=await slePrompt("Schedule:",x.schedule||"");if(schedule===null)return;
+ let location=await slePrompt("Location:",x.location||"");if(location===null)return;
+ let notes=await slePrompt("Notes:",x.notes||"");if(notes===null)return;
  if(name.trim()){Object.assign(x,{name:name.trim(),person:person.trim(),schedule:schedule.trim(),location:location.trim(),notes:notes.trim()});saveActivities(a);renderActivities()}
 }
-function deleteActivity(id){if(!confirm("Delete this activity?"))return;saveActivities(getActivities().filter(x=>x.id!==id));renderActivities()}
+async function deleteActivity(id){if(!await sleConfirm("Delete this activity?"))return;saveActivities(getActivities().filter(x=>x.id!==id));renderActivities()}
 function activityToCalendar(id){
  const item=getActivities().find(x=>x.id===id);
  if(!item)return;
@@ -2449,13 +2918,13 @@ function addRitual(){
  const title=document.getElementById("ritualTitle"),type=document.getElementById("ritualType"),desc=document.getElementById("ritualDesc");if(!title||!title.value.trim())return;
  const a=getRituals();a.push({id:String(Date.now()),title:title.value.trim(),type:type.value,desc:desc.value.trim()});saveRituals(a);title.value="";desc.value="";renderRituals()
 }
-function editRitual(id){
+async function editRitual(id){
  let a=getRituals(),x=a.find(v=>v.id===id);if(!x)return;
- let title=prompt("Ritual name:",x.title);if(title===null)return;
- let desc=prompt("Ritual description:",x.desc||"");if(desc===null)return;
+ let title=await slePrompt("Ritual name:",x.title);if(title===null)return;
+ let desc=await slePrompt("Ritual description:",x.desc||"");if(desc===null)return;
  if(title.trim()){x.title=title.trim();x.desc=desc.trim();saveRituals(a);renderRituals()}
 }
-function deleteRitual(id){if(!confirm("Delete this home ritual?"))return;saveRituals(getRituals().filter(x=>x.id!==id));renderRituals()}
+async function deleteRitual(id){if(!await sleConfirm("Delete this home ritual?"))return;saveRituals(getRituals().filter(x=>x.id!==id));renderRituals()}
 function renderRituals(){
  const root=document.getElementById("ritualLibrary");if(!root)return;
  const a=getRituals();
@@ -2477,9 +2946,9 @@ function renderCareerPlan(){
  const root=document.getElementById("careerPlanBody");if(!root)return;
  const a=getCareerPlan().sort((x,y)=>(x.date||"").localeCompare(y.date||""));
  const today=new Date();today.setHours(0,0,0,0);
- const todayStr=today.toISOString().slice(0,10);
+ const todayStr=sleISO(today);
  const weekFromNow=new Date(today);weekFromNow.setDate(today.getDate()+7);
- const weekStr=weekFromNow.toISOString().slice(0,10);
+ const weekStr=sleISO(weekFromNow);
  const groups={overdue:[],thisWeek:[],later:[],noDate:[]};
  a.forEach(x=>{
    if(x.done){groups.later.push(x);return}
@@ -2497,11 +2966,11 @@ function renderCareerPlan(){
 }
 function addCareerPlan(){const t=careerPlanTitle.value.trim();if(!t)return;let a=getCareerPlan();a.push({id:String(Date.now()),title:t,date:careerPlanDate.value,type:careerPlanType.value,done:false});jset("sle-career-plan",a);careerPlanTitle.value="";careerPlanDate.value="";renderCareerPlan()}
 function toggleCareerPlan(id){let a=getCareerPlan(),x=a.find(v=>v.id===id);if(x)x.done=!x.done;jset("sle-career-plan",a);renderCareerPlan()}
-function editCareerPlan(id){let a=getCareerPlan(),x=a.find(v=>v.id===id);if(!x)return;let t=prompt("Edit item:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-career-plan",a);renderCareerPlan()}}
-function deleteCareerPlan(id){if(!confirm("Delete this work item?"))return;jset("sle-career-plan",getCareerPlan().filter(x=>x.id!==id));renderCareerPlan()}
+async function editCareerPlan(id){let a=getCareerPlan(),x=a.find(v=>v.id===id);if(!x)return;let t=await slePrompt("Edit item:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-career-plan",a);renderCareerPlan()}}
+async function deleteCareerPlan(id){if(!await sleConfirm("Delete this work item?"))return;jset("sle-career-plan",getCareerPlan().filter(x=>x.id!==id));renderCareerPlan()}
 
 /* Vision */
-function saveCareerVision(){jset("sle-career-vision",{ideal:idealWorkday.value,role:dreamRole.value});alert("Career vision saved.")}
+function saveCareerVision(){jset("sle-career-vision",{ideal:idealWorkday.value,role:dreamRole.value});sleNotice("Career vision saved.")}
 function addVisionTask(){
  const t=document.getElementById("visionTaskInput")?.value.trim();
  if(!t)return;
@@ -2522,30 +2991,30 @@ function addDreamClient(){let v=dreamClientInput.value.trim();if(!v)return;let a
 function getBrags(){return jget("sle-brag-bank")}
 function renderBrags(){const root=document.getElementById("bragList");if(!root)return;const a=getBrags();root.innerHTML=a.length?a.map(x=>`<div class="data-row"><div><b>${esc(x.text)}</b><div class="meta">${esc(x.date||"")} ${x.context?"· "+esc(x.context):""}</div></div><div class="actions"><button onclick="editBrag('${x.id}')">Edit</button><button onclick="deleteBrag('${x.id}')">Delete</button></div></div>`).join(""):`<small style="color:#a98884">Your wins deserve somewhere to live.</small>`}
 function addBrag(){let t=bragText.value.trim();if(!t)return;let a=getBrags();a.unshift({id:String(Date.now()),text:t,date:bragDate.value,context:bragContext.value.trim()});jset("sle-brag-bank",a);bragText.value=bragContext.value=bragDate.value="";renderBrags()}
-function editBrag(id){let a=getBrags(),x=a.find(v=>v.id===id);let t=prompt("Edit accomplishment:",x.text);if(t!==null&&t.trim()){x.text=t.trim();jset("sle-brag-bank",a);renderBrags()}}
-function deleteBrag(id){if(!confirm("Delete this accomplishment?"))return;jset("sle-brag-bank",getBrags().filter(x=>x.id!==id));renderBrags()}
+async function editBrag(id){let a=getBrags(),x=a.find(v=>v.id===id);let t=await slePrompt("Edit accomplishment:",x.text);if(t!==null&&t.trim()){x.text=t.trim();jset("sle-brag-bank",a);renderBrags()}}
+async function deleteBrag(id){if(!await sleConfirm("Delete this accomplishment?"))return;jset("sle-brag-bank",getBrags().filter(x=>x.id!==id));renderBrags()}
 
 /* Brand */
 function getBrandItems(){return jget("sle-brand-items")}
 function renderBrandItems(){const root=document.getElementById("brandList");if(!root)return;const a=getBrandItems();root.innerHTML=a.length?a.map(x=>`<div class="data-row"><div><b>${esc(x.title)}</b><div class="meta">${esc(x.type)} ${x.link?`· ${esc(x.link)}`:""} ${x.note?`· ${esc(x.note)}`:""}</div></div><div class="actions"><button onclick="editBrandItem('${x.id}')">Edit</button><button onclick="deleteBrandItem('${x.id}')">Delete</button></div></div>`).join(""):`<small style="color:#a98884">Save resumes, bios, pitches and professional links.</small>`}
 function addBrandItem(){if(!brandTitle.value.trim())return;let a=getBrandItems();a.push({id:String(Date.now()),type:brandType.value,title:brandTitle.value.trim(),link:brandLink.value.trim(),note:brandNote.value.trim()});jset("sle-brand-items",a);brandTitle.value=brandLink.value=brandNote.value="";renderBrandItems()}
-function editBrandItem(id){let a=getBrandItems(),x=a.find(v=>v.id===id);let t=prompt("Edit title:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-brand-items",a);renderBrandItems()}}
-function deleteBrandItem(id){if(!confirm("Delete this resource?"))return;jset("sle-brand-items",getBrandItems().filter(x=>x.id!==id));renderBrandItems()}
+async function editBrandItem(id){let a=getBrandItems(),x=a.find(v=>v.id===id);let t=await slePrompt("Edit title:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-brand-items",a);renderBrandItems()}}
+async function deleteBrandItem(id){if(!await sleConfirm("Delete this resource?"))return;jset("sle-brand-items",getBrandItems().filter(x=>x.id!==id));renderBrandItems()}
 
 /* Workspace inspo */
 function getInspo(){return jget("sle-workspace-inspo")}
 function renderWorkspaceInspo(){const root=document.getElementById("workspaceInspoList");if(!root)return;const a=getInspo();root.innerHTML=a.length?a.map(x=>`<div class="data-row"><div><b>${esc(x.title)}</b><div class="meta">${esc(x.link||"")} ${x.note?`· ${esc(x.note)}`:""}</div></div><div class="actions"><button onclick="editInspo('${x.id}')">Edit</button><button onclick="deleteInspo('${x.id}')">Delete</button></div></div>`).join(""):`<small style="color:#a98884">Save the spaces and aesthetics that inspire you.</small>`}
 function addWorkspaceInspo(){if(!inspoTitle.value.trim())return;let a=getInspo();a.push({id:String(Date.now()),title:inspoTitle.value.trim(),link:inspoLink.value.trim(),note:inspoNote.value.trim()});jset("sle-workspace-inspo",a);inspoTitle.value=inspoLink.value=inspoNote.value="";renderWorkspaceInspo()}
-function editInspo(id){let a=getInspo(),x=a.find(v=>v.id===id);let t=prompt("Edit inspiration title:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-workspace-inspo",a);renderWorkspaceInspo()}}
-function deleteInspo(id){if(!confirm("Delete this inspiration?"))return;jset("sle-workspace-inspo",getInspo().filter(x=>x.id!==id));renderWorkspaceInspo()}
+async function editInspo(id){let a=getInspo(),x=a.find(v=>v.id===id);let t=await slePrompt("Edit inspiration title:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-workspace-inspo",a);renderWorkspaceInspo()}}
+async function deleteInspo(id){if(!await sleConfirm("Delete this inspiration?"))return;jset("sle-workspace-inspo",getInspo().filter(x=>x.id!==id));renderWorkspaceInspo()}
 
 /* Work wellness */
-function saveWorkWellness(){jset("sle-work-wellness",{boundary:workBoundary.value,mantra:workMantra.value,reflection:workReflection.value});alert("Work wellness check-in saved.")}
+function saveWorkWellness(){jset("sle-work-wellness",{boundary:workBoundary.value,mantra:workMantra.value,reflection:workReflection.value});sleNotice("Work wellness check-in saved.")}
 function loadWorkWellness(){const d=jget("sle-work-wellness",{});if(document.getElementById("workBoundary"))workBoundary.value=d.boundary||"";if(document.getElementById("workMantra"))workMantra.value=d.mantra||"";if(document.getElementById("workReflection"))workReflection.value=d.reflection||""}
 
 /* generic simple list helpers */
-function editSimpleList(key,i,renderId){let a=jget(key),v=prompt("Edit entry:",a[i]);if(v!==null&&v.trim()){a[i]=v.trim();jset(key,a);if(renderId==="dreamClientList")renderDreamClients()}}
-function deleteSimpleList(key,i,renderId){if(!confirm("Delete this entry?"))return;let a=jget(key);a.splice(i,1);jset(key,a);if(renderId==="dreamClientList")renderDreamClients()}
+async function editSimpleList(key,i,renderId){let a=jget(key),v=await slePrompt("Edit entry:",a[i]);if(v!==null&&v.trim()){a[i]=v.trim();jset(key,a);if(renderId==="dreamClientList")renderDreamClients()}}
+async function deleteSimpleList(key,i,renderId){if(!await sleConfirm("Delete this entry?"))return;let a=jget(key);a.splice(i,1);jset(key,a);if(renderId==="dreamClientList")renderDreamClients()}
 
 /* ===========================
    BODY & TEMPLE
@@ -2560,8 +3029,8 @@ function getMovements(){return jget("sle-movement-menu",movementDefaults)}
 function setMovementFilter(btn,f){movementFilter=f;document.querySelectorAll(".energy-filter button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderMovementMenu()}
 function renderMovementMenu(){const root=document.getElementById("movementMenuCards");if(!root)return;const a=getMovements().filter(x=>movementFilter==="All"||x.energy===movementFilter);root.innerHTML=a.map(x=>`<div class="movement-card"><div class="badge">${esc(x.energy)} energy</div><h4>${esc(x.name)}</h4><p>${esc(x.note||"")}${x.link?`<br>${esc(x.link)}`:""}</p><div class="actions"><button onclick="editMovement('${x.id}')">Edit</button><button onclick="deleteMovement('${x.id}')">Delete</button></div></div>`).join("")||`<small style="color:#a98884">No movement ideas in this energy level yet.</small>`}
 function addMovement(){if(!movementName.value.trim())return;let a=getMovements();a.push({id:String(Date.now()),name:movementName.value.trim(),energy:movementEnergy.value,link:movementLink.value.trim(),note:movementNote.value.trim()});jset("sle-movement-menu",a);movementName.value=movementLink.value=movementNote.value="";renderMovementMenu()}
-function editMovement(id){let a=getMovements(),x=a.find(v=>v.id===id);let n=prompt("Edit movement:",x.name);if(n!==null&&n.trim()){x.name=n.trim();jset("sle-movement-menu",a);renderMovementMenu()}}
-function deleteMovement(id){if(!confirm("Delete this movement idea?"))return;jset("sle-movement-menu",getMovements().filter(x=>x.id!==id));renderMovementMenu()}
+async function editMovement(id){let a=getMovements(),x=a.find(v=>v.id===id);let n=await slePrompt("Edit movement:",x.name);if(n!==null&&n.trim()){x.name=n.trim();jset("sle-movement-menu",a);renderMovementMenu()}}
+async function deleteMovement(id){if(!await sleConfirm("Delete this movement idea?"))return;jset("sle-movement-menu",getMovements().filter(x=>x.id!==id));renderMovementMenu()}
 
 /* Fitness flow */
 const fitDays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
@@ -2574,7 +3043,7 @@ function getDateForWeekday(weekdayName){
  const diff=targetIdx-today.getDay();
  const d=new Date(today);
  d.setDate(today.getDate()+diff);
- return d.toISOString().slice(0,10);
+ return sleISO(d);
 }
 function renderFitnessFlow(){
  const tabs=document.getElementById("fitnessTabs"),root=document.getElementById("fitnessDayEditor");
@@ -2608,28 +3077,28 @@ function saveFitnessDay(){
  const confirm=document.getElementById("fitnessSaveConfirm");
  if(confirm){confirm.textContent="Saved to your rhythm.";confirm.style.opacity="1"}
 }
-function saveFitnessReflection(){jset("sle-fitness-reflection",{text:fitnessReflection.value});alert("Reflection saved.")}
+function saveFitnessReflection(){jset("sle-fitness-reflection",{text:fitnessReflection.value});sleNotice("Reflection saved.")}
 
 /* Breakthroughs */
 function getBreakthroughs(){return jget("sle-breakthroughs")}
 function renderBreakthroughs(){const root=document.getElementById("breakthroughTimeline");if(!root)return;const a=getBreakthroughs();root.innerHTML=a.length?a.map(x=>`<div class="timeline-item"><h4>${esc(x.title)}</h4><p>${esc(x.date||"")} ${x.note?`· ${esc(x.note)}`:""}</p><div class="actions"><button onclick="editBreakthrough('${x.id}')">Edit</button><button onclick="deleteBreakthrough('${x.id}')">Delete</button></div></div>`).join(""):`<small style="color:#a98884">Your breakthroughs will appear here.</small>`}
-function addBreakthrough(){if(!breakthroughTitle.value.trim())return;let a=getBreakthroughs();a.unshift({id:String(Date.now()),title:breakthroughTitle.value.trim(),date:breakthroughDate.value||new Date().toISOString().slice(0,10),note:breakthroughNote.value.trim()});jset("sle-breakthroughs",a);breakthroughTitle.value=breakthroughDate.value=breakthroughNote.value="";renderBreakthroughs()}
-function editBreakthrough(id){let a=getBreakthroughs(),x=a.find(v=>v.id===id);let t=prompt("Edit breakthrough:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-breakthroughs",a);renderBreakthroughs()}}
-function deleteBreakthrough(id){if(!confirm("Delete this breakthrough?"))return;jset("sle-breakthroughs",getBreakthroughs().filter(x=>x.id!==id));renderBreakthroughs()}
+function addBreakthrough(){if(!breakthroughTitle.value.trim())return;let a=getBreakthroughs();a.unshift({id:String(Date.now()),title:breakthroughTitle.value.trim(),date:breakthroughDate.value||sleToday(),note:breakthroughNote.value.trim()});jset("sle-breakthroughs",a);breakthroughTitle.value=breakthroughDate.value=breakthroughNote.value="";renderBreakthroughs()}
+async function editBreakthrough(id){let a=getBreakthroughs(),x=a.find(v=>v.id===id);let t=await slePrompt("Edit breakthrough:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-breakthroughs",a);renderBreakthroughs()}}
+async function deleteBreakthrough(id){if(!await sleConfirm("Delete this breakthrough?"))return;jset("sle-breakthroughs",getBreakthroughs().filter(x=>x.id!==id));renderBreakthroughs()}
 
 /* Stretch */
 function getStretches(){return jget("sle-stretches")}
 function renderStretches(){const root=document.getElementById("stretchList");if(!root)return;const a=getStretches();root.innerHTML=a.length?a.map(x=>`<div class="data-row"><div><b>${esc(x.time)} · ${esc(x.area)}</b><div class="meta">${x.minutes?esc(x.minutes)+" min · ":""}${esc(x.note||"")}${x.link?` · ${esc(x.link)}`:""}</div></div><div class="actions"><button onclick="editStretch('${x.id}')">Edit</button><button onclick="deleteStretch('${x.id}')">Delete</button></div></div>`).join(""):`<small style="color:#a98884">No stretch sessions logged yet.</small>`}
-function addStretch(){let a=getStretches();a.unshift({id:String(Date.now()),date:new Date().toISOString().slice(0,10),time:stretchTime.value,area:stretchArea.value,minutes:stretchMinutes.value,link:stretchLink.value.trim(),note:stretchNote.value.trim()});jset("sle-stretches",a);stretchMinutes.value=stretchLink.value=stretchNote.value="";renderStretches()}
-function editStretch(id){let a=getStretches(),x=a.find(v=>v.id===id);let n=prompt("Edit note:",x.note||"");if(n!==null){x.note=n.trim();jset("sle-stretches",a);renderStretches()}}
-function deleteStretch(id){if(!confirm("Delete this stretch log?"))return;jset("sle-stretches",getStretches().filter(x=>x.id!==id));renderStretches()}
+function addStretch(){let a=getStretches();a.unshift({id:String(Date.now()),date:sleToday(),time:stretchTime.value,area:stretchArea.value,minutes:stretchMinutes.value,link:stretchLink.value.trim(),note:stretchNote.value.trim()});jset("sle-stretches",a);stretchMinutes.value=stretchLink.value=stretchNote.value="";renderStretches()}
+async function editStretch(id){let a=getStretches(),x=a.find(v=>v.id===id);let n=await slePrompt("Edit note:",x.note||"");if(n!==null){x.note=n.trim();jset("sle-stretches",a);renderStretches()}}
+async function deleteStretch(id){if(!await sleConfirm("Delete this stretch log?"))return;jset("sle-stretches",getStretches().filter(x=>x.id!==id));renderStretches()}
 
 /* Vibes */
 function getVibes(){return jget("sle-vibes")}
 function renderVibes(){const root=document.getElementById("vibeList");if(!root)return;const a=getVibes();root.innerHTML=a.length?a.map(x=>`<div class="data-row"><div><b>${esc(x.title)}</b><div class="meta">${esc(x.type)} ${x.link?`· ${esc(x.link)}`:""}</div></div><div class="actions"><button onclick="editVibe('${x.id}')">Edit</button><button onclick="deleteVibe('${x.id}')">Delete</button></div></div>`).join(""):`<small style="color:#a98884">Save your favorite movement playlists and sound sets.</small>`}
 function addVibe(){if(!vibeTitle.value.trim())return;let a=getVibes();a.push({id:String(Date.now()),title:vibeTitle.value.trim(),type:vibeType.value,link:vibeLink.value.trim()});jset("sle-vibes",a);vibeTitle.value=vibeLink.value="";renderVibes()}
-function editVibe(id){let a=getVibes(),x=a.find(v=>v.id===id);let t=prompt("Edit title:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-vibes",a);renderVibes()}}
-function deleteVibe(id){if(!confirm("Delete this vibe?"))return;jset("sle-vibes",getVibes().filter(x=>x.id!==id));renderVibes()}
+async function editVibe(id){let a=getVibes(),x=a.find(v=>v.id===id);let t=await slePrompt("Edit title:",x.title);if(t!==null&&t.trim()){x.title=t.trim();jset("sle-vibes",a);renderVibes()}}
+async function deleteVibe(id){if(!await sleConfirm("Delete this vibe?"))return;jset("sle-vibes",getVibes().filter(x=>x.id!==id));renderVibes()}
 
 /* Affirmations */
 const affDefaults=[
@@ -2641,8 +3110,8 @@ function getAffs(){return jget("sle-affirmations",affDefaults)}
 function renderAffirmations(){const root=document.getElementById("affirmationList");if(!root)return;const a=getAffs();root.innerHTML=a.map(x=>`<div class="data-row"><div>${esc(x.text)}</div><div class="actions"><button onclick="editAff('${x.id}')">Edit</button><button onclick="deleteAff('${x.id}')">Delete</button></div></div>`).join("");if(document.getElementById("currentAffirmation")&&a.length)currentAffirmation.textContent=`“${a[0].text}”`}
 function addAffirmation(){if(!affirmationInput.value.trim())return;let a=getAffs();a.push({id:String(Date.now()),text:affirmationInput.value.trim()});jset("sle-affirmations",a);affirmationInput.value="";renderAffirmations()}
 function randomAffirmation(){let a=getAffs();if(!a.length)return;currentAffirmation.textContent=`“${a[Math.floor(Math.random()*a.length)].text}”`}
-function editAff(id){let a=getAffs(),x=a.find(v=>v.id===id);let t=prompt("Edit affirmation:",x.text);if(t!==null&&t.trim()){x.text=t.trim();jset("sle-affirmations",a);renderAffirmations()}}
-function deleteAff(id){if(!confirm("Delete this affirmation?"))return;jset("sle-affirmations",getAffs().filter(x=>x.id!==id));renderAffirmations()}
+async function editAff(id){let a=getAffs(),x=a.find(v=>v.id===id);let t=await slePrompt("Edit affirmation:",x.text);if(t!==null&&t.trim()){x.text=t.trim();jset("sle-affirmations",a);renderAffirmations()}}
+async function deleteAff(id){if(!await sleConfirm("Delete this affirmation?"))return;jset("sle-affirmations",getAffs().filter(x=>x.id!==id));renderAffirmations()}
 
 /* ===========================
    FINANCIAL FLOW
@@ -2651,36 +3120,36 @@ function deleteAff(id){if(!confirm("Delete this affirmation?"))return;jset("sle-
 function getBudget(){return jget("sle-budget")}
 function renderBudget(){const root=document.getElementById("budgetBody");if(!root)return;const a=getBudget();root.innerHTML=a.length?a.map(x=>`<tr><td>${esc(x.type)}</td><td>${esc(x.category)}</td><td>${esc(x.desc)}</td><td class="${x.type==="Income"?"money-positive":"money-negative"}">${money(x.amount)}</td><td class="actions"><button onclick="editBudgetItem('${x.id}')">Edit</button><button onclick="deleteBudgetItem('${x.id}')">Delete</button></td></tr>`).join(""):`<tr><td colspan="5"><small style="color:#a98884">No budget items yet.</small></td></tr>`;const inc=a.filter(x=>x.type==="Income").reduce((s,x)=>s+Number(x.amount||0),0),exp=a.filter(x=>x.type==="Expense").reduce((s,x)=>s+Number(x.amount||0),0);budgetIncome.textContent=money(inc);budgetExpenses.textContent=money(exp);budgetRemaining.textContent=money(inc-exp)}
 function addBudgetItem(){if(!budgetDesc.value.trim()||!budgetAmount.value)return;let a=getBudget();a.push({id:String(Date.now()),type:budgetType.value,category:budgetCategory.value.trim()||"Other",desc:budgetDesc.value.trim(),amount:Number(budgetAmount.value)});jset("sle-budget",a);budgetCategory.value=budgetDesc.value=budgetAmount.value="";renderBudget()}
-function editBudgetItem(id){let a=getBudget(),x=a.find(v=>v.id===id);let amt=prompt("Edit amount:",x.amount);if(amt!==null&&!isNaN(Number(amt))){x.amount=Number(amt);jset("sle-budget",a);renderBudget()}}
-function deleteBudgetItem(id){if(!confirm("Delete this budget item?"))return;jset("sle-budget",getBudget().filter(x=>x.id!==id));renderBudget()}
+async function editBudgetItem(id){let a=getBudget(),x=a.find(v=>v.id===id);let amt=await slePrompt("Edit amount:",x.amount);if(amt!==null&&!isNaN(Number(amt))){x.amount=Number(amt);jset("sle-budget",a);renderBudget()}}
+async function deleteBudgetItem(id){if(!await sleConfirm("Delete this budget item?"))return;jset("sle-budget",getBudget().filter(x=>x.id!==id));renderBudget()}
 
 /* Receipts */
 function getReceipts(){return jget("sle-receipts")}
 function renderReceipts(){const root=document.getElementById("receiptList");if(!root)return;const a=getReceipts();root.innerHTML=a.length?a.map(x=>`<div class="data-row"><div><b>${esc(x.name)} · ${money(x.amount)}</b><div class="meta"><span class="receipt-badge">${esc(x.scope)}</span> ${esc(x.status)} ${x.month?`· ${esc(x.month)}`:""} ${x.link?`· ${esc(x.link)}`:""}</div></div><div class="actions"><button onclick="editReceipt('${x.id}')">Edit</button><button onclick="deleteReceipt('${x.id}')">Delete</button></div></div>`).join(""):`<small style="color:#a98884">Your receipt vault is empty.</small>`}
 function addReceipt(){if(!receiptName.value.trim())return;let a=getReceipts();a.unshift({id:String(Date.now()),name:receiptName.value.trim(),amount:Number(receiptAmount.value||0),scope:receiptScope.value,status:receiptStatus.value,month:receiptMonth.value,link:receiptLink.value.trim()});jset("sle-receipts",a);receiptName.value=receiptAmount.value=receiptMonth.value=receiptLink.value="";renderReceipts()}
-function editReceipt(id){let a=getReceipts(),x=a.find(v=>v.id===id);let n=prompt("Edit receipt name:",x.name);if(n!==null&&n.trim()){x.name=n.trim();jset("sle-receipts",a);renderReceipts()}}
-function deleteReceipt(id){if(!confirm("Delete this receipt entry?"))return;jset("sle-receipts",getReceipts().filter(x=>x.id!==id));renderReceipts()}
+async function editReceipt(id){let a=getReceipts(),x=a.find(v=>v.id===id);let n=await slePrompt("Edit receipt name:",x.name);if(n!==null&&n.trim()){x.name=n.trim();jset("sle-receipts",a);renderReceipts()}}
+async function deleteReceipt(id){if(!await sleConfirm("Delete this receipt entry?"))return;jset("sle-receipts",getReceipts().filter(x=>x.id!==id));renderReceipts()}
 
 /* Dream Funds */
 function getFunds(){return jget("sle-dream-funds")}
 function renderFunds(){const root=document.getElementById("fundGrid");if(!root)return;const a=getFunds();root.innerHTML=a.length?a.map(x=>{let pct=x.target?Math.min(100,Math.round((x.current/x.target)*100)):0;return `<div class="fund-card"><h4>${esc(x.name)}</h4><small>${money(x.current)} of ${money(x.target)} · ${pct}%</small><div class="fund-bar"><i style="width:${pct}%"></i></div><p>${esc(x.why||"")}${x.deadline?`<br>Target: ${esc(x.deadline)}`:""}</p><div class="actions"><button onclick="editFund('${x.id}')">Update</button><button onclick="deleteFund('${x.id}')">Delete</button></div></div>`}).join(""):`<small style="color:#ffe9e6">Create a dream fund and give the vision a number.</small>`}
 function addFund(){if(!fundName.value.trim())return;let a=getFunds();a.push({id:String(Date.now()),name:fundName.value.trim(),target:Number(fundTarget.value||0),current:Number(fundCurrent.value||0),deadline:fundDeadline.value,why:fundWhy.value.trim()});jset("sle-dream-funds",a);fundName.value=fundTarget.value=fundCurrent.value=fundDeadline.value=fundWhy.value="";renderFunds()}
-function editFund(id){let a=getFunds(),x=a.find(v=>v.id===id);let c=prompt("Current amount saved:",x.current);if(c!==null&&!isNaN(Number(c))){x.current=Number(c);jset("sle-dream-funds",a);renderFunds()}}
-function deleteFund(id){if(!confirm("Delete this dream fund?"))return;jset("sle-dream-funds",getFunds().filter(x=>x.id!==id));renderFunds()}
+async function editFund(id){let a=getFunds(),x=a.find(v=>v.id===id);let c=await slePrompt("Current amount saved:",x.current);if(c!==null&&!isNaN(Number(c))){x.current=Number(c);jset("sle-dream-funds",a);renderFunds()}}
+async function deleteFund(id){if(!await sleConfirm("Delete this dream fund?"))return;jset("sle-dream-funds",getFunds().filter(x=>x.id!==id));renderFunds()}
 
 /* Business ledger */
 function getBiz(){return jget("sle-biz-ledger")}
 function renderBizLedger(){const root=document.getElementById("bizLedger");if(!root)return;const a=getBiz();root.innerHTML=a.length?a.map(x=>`<div class="data-row"><div><b>${esc(x.source)} · ${money(x.amount)}</b><div class="meta">${esc(x.type)} ${x.date?`· ${esc(x.date)}`:""}</div></div><div class="actions"><button onclick="editBizEntry('${x.id}')">Edit</button><button onclick="deleteBizEntry('${x.id}')">Delete</button></div></div>`).join(""):`<small style="color:#a98884">Track income and expenses across your side hustles and businesses.</small>`;const rev=a.filter(x=>x.type==="Income").reduce((s,x)=>s+Number(x.amount||0),0),exp=a.filter(x=>x.type==="Expense").reduce((s,x)=>s+Number(x.amount||0),0);bizRevenue.textContent=money(rev);bizNet.textContent=money(rev-exp)}
 function addBizEntry(){if(!bizSource.value.trim()||!bizAmount.value)return;let a=getBiz();a.push({id:String(Date.now()),type:bizType.value,source:bizSource.value.trim(),amount:Number(bizAmount.value),date:bizDate.value});jset("sle-biz-ledger",a);bizSource.value=bizAmount.value=bizDate.value="";renderBizLedger()}
-function editBizEntry(id){let a=getBiz(),x=a.find(v=>v.id===id);let amt=prompt("Edit amount:",x.amount);if(amt!==null&&!isNaN(Number(amt))){x.amount=Number(amt);jset("sle-biz-ledger",a);renderBizLedger()}}
-function deleteBizEntry(id){if(!confirm("Delete this ledger entry?"))return;jset("sle-biz-ledger",getBiz().filter(x=>x.id!==id));renderBizLedger()}
+async function editBizEntry(id){let a=getBiz(),x=a.find(v=>v.id===id);let amt=await slePrompt("Edit amount:",x.amount);if(amt!==null&&!isNaN(Number(amt))){x.amount=Number(amt);jset("sle-biz-ledger",a);renderBizLedger()}}
+async function deleteBizEntry(id){if(!await sleConfirm("Delete this ledger entry?"))return;jset("sle-biz-ledger",getBiz().filter(x=>x.id!==id));renderBizLedger()}
 
 /* Household expenses */
 function getHouseExpenses(){return jget("sle-house-expenses")}
 function renderHouseExpenses(){const root=document.getElementById("houseExpenseList");if(!root)return;const a=getHouseExpenses();root.innerHTML=a.length?a.map(x=>`<div class="data-row"><div><b>${esc(x.name)} · ${money(x.amount)}</b><div class="meta">${esc(x.category)} · ${esc(x.status)} ${x.due?`· Due ${esc(x.due)}`:""} ${x.payer?`· ${esc(x.payer)}`:""}</div></div><div class="actions"><button onclick="toggleHousePaid('${x.id}')">${x.status==="Paid"?"Mark Upcoming":"Mark Paid"}</button><button onclick="deleteHouseExpense('${x.id}')">Delete</button></div></div>`).join(""):`<small style="color:#a98884">No shared household expenses added yet.</small>`}
 function addHouseExpense(){if(!houseExpName.value.trim())return;let a=getHouseExpenses();a.push({id:String(Date.now()),name:houseExpName.value.trim(),amount:Number(houseExpAmount.value||0),due:houseExpDue.value,payer:houseExpPayer.value.trim(),category:houseExpCategory.value,status:houseExpStatus.value});jset("sle-house-expenses",a);houseExpName.value=houseExpAmount.value=houseExpDue.value=houseExpPayer.value="";renderHouseExpenses()}
 function toggleHousePaid(id){let a=getHouseExpenses(),x=a.find(v=>v.id===id);if(x)x.status=x.status==="Paid"?"Upcoming":"Paid";jset("sle-house-expenses",a);renderHouseExpenses()}
-function deleteHouseExpense(id){if(!confirm("Delete this household expense?"))return;jset("sle-house-expenses",getHouseExpenses().filter(x=>x.id!==id));renderHouseExpenses()}
+async function deleteHouseExpense(id){if(!await sleConfirm("Delete this household expense?"))return;jset("sle-house-expenses",getHouseExpenses().filter(x=>x.id!==id));renderHouseExpenses()}
 
 
 function pct(n,d){return d?Math.round((n/d)*100):0}
@@ -2744,7 +3213,7 @@ function renderBodyVisuals(){
  const today=new Date();today.setHours(0,0,0,0);
  for(let offset=27;offset>=0;offset--){
    const d=new Date(today);d.setDate(today.getDate()-offset);
-   const key=d.toISOString().slice(0,10);
+   const key=sleISO(d);
    const score=daily[key]||0;
    const level=Math.min(4,score);
    cells.push({key,day:d.getDate(),level});
@@ -2809,46 +3278,46 @@ function spaceStorageSet(k,v,renderFn){localStorage.setItem(k,JSON.stringify(v))
 function flowGet(k,d=[]){return spaceStorageGet(k,d)}
 function flowSet(k,v){spaceStorageSet(k,v,renderStayInFlow)}
 function fid(){return String(Date.now())+Math.random().toString(16).slice(2)}
-function editText(obj,key,label){const v=prompt(label,obj[key]||"");if(v!==null&&v.trim())obj[key]=v.trim()}
-function removeById(key,id){if(!confirm("Delete this item?"))return;flowSet(key,flowGet(key).filter(x=>x.id!==id))}
+async function editText(obj,key,label){const v=await slePrompt(label,obj[key]||"");if(v!==null&&v.trim())obj[key]=v.trim()}
+async function removeById(key,id){if(!await sleConfirm("Delete this item?"))return;flowSet(key,flowGet(key).filter(x=>x.id!==id))}
 
 function getFocus(){return flowGet("sle-flow-focus")}
-function addFocus(){let a=getFocus();if(a.length>=5){alert("Sacred Focus is intentionally capped at five. Release or complete something before adding another.");return}let t=focusTitle.value.trim();if(!t)return;a.push({id:fid(),title:t,tone:focusTone.value,when:focusWhen.value.trim(),why:focusWhy.value.trim()});focusTitle.value=focusWhen.value=focusWhy.value="";flowSet("sle-flow-focus",a)}
-function editFocus(id){let a=getFocus(),x=a.find(v=>v.id===id);editText(x,"title","Edit sacred focus:");flowSet("sle-flow-focus",a)}
-function moveFocusToActive(id){let f=getFocus(),x=f.find(v=>v.id===id),a=flowGet("sle-flow-active");if(a.length>=2){alert("In Flow holds a maximum of two active items.");return}a.push({id:fid(),title:x.title,energy:"Steady energy",note:x.why||""});flowSet("sle-flow-active",a);flowSet("sle-flow-focus",f.filter(v=>v.id!==id))}
+function addFocus(){let a=getFocus();if(a.length>=5){sleNotice("Sacred Focus is intentionally capped at five. Release or complete something before adding another.");return}let t=focusTitle.value.trim();if(!t)return;a.push({id:fid(),title:t,tone:focusTone.value,when:focusWhen.value.trim(),why:focusWhy.value.trim()});focusTitle.value=focusWhen.value=focusWhy.value="";flowSet("sle-flow-focus",a)}
+async function editFocus(id){let a=getFocus(),x=a.find(v=>v.id===id);await editText(x,"title","Edit sacred focus:");flowSet("sle-flow-focus",a)}
+function moveFocusToActive(id){let f=getFocus(),x=f.find(v=>v.id===id),a=flowGet("sle-flow-active");if(a.length>=2){sleNotice("In Flow holds a maximum of two active items.");return}a.push({id:fid(),title:x.title,energy:"Steady energy",note:x.why||""});flowSet("sle-flow-active",a);flowSet("sle-flow-focus",f.filter(v=>v.id!==id))}
 
 function getActive(){return flowGet("sle-flow-active")}
-function addActiveFlow(){let a=getActive();if(a.length>=2){alert("In Flow is intentionally limited to two active items.");return}let t=activeTitle.value.trim();if(!t)return;a.push({id:fid(),title:t,energy:activeEnergy.value,note:activeNote.value.trim()});activeTitle.value=activeNote.value="";flowSet("sle-flow-active",a)}
-function editActive(id){let a=getActive(),x=a.find(v=>v.id===id);editText(x,"title","Edit active item:");flowSet("sle-flow-active",a)}
+function addActiveFlow(){let a=getActive();if(a.length>=2){sleNotice("In Flow is intentionally limited to two active items.");return}let t=activeTitle.value.trim();if(!t)return;a.push({id:fid(),title:t,energy:activeEnergy.value,note:activeNote.value.trim()});activeTitle.value=activeNote.value="";flowSet("sle-flow-active",a)}
+async function editActive(id){let a=getActive(),x=a.find(v=>v.id===id);await editText(x,"title","Edit active item:");flowSet("sle-flow-active",a)}
 function activeToWaiting(id){let a=getActive(),x=a.find(v=>v.id===id),w=flowGet("sle-flow-waiting");w.push({id:fid(),title:x.title,who:"",follow:"",type:"Response"});flowSet("sle-flow-waiting",w);flowSet("sle-flow-active",a.filter(v=>v.id!==id))}
-function activeToComplete(id){let a=getActive(),x=a.find(v=>v.id===id),c=flowGet("sle-flow-completed");c.unshift({id:fid(),title:x.title,date:new Date().toISOString().slice(0,10),lesson:"",celebrate:""});flowSet("sle-flow-completed",c);flowSet("sle-flow-active",a.filter(v=>v.id!==id))}
+function activeToComplete(id){let a=getActive(),x=a.find(v=>v.id===id),c=flowGet("sle-flow-completed");c.unshift({id:fid(),title:x.title,date:sleToday(),lesson:"",celebrate:""});flowSet("sle-flow-completed",c);flowSet("sle-flow-active",a.filter(v=>v.id!==id))}
 
 function getWaiting(){return flowGet("sle-flow-waiting")}
 function addWaiting(){let t=waitingTitle.value.trim();if(!t)return;let a=getWaiting();a.push({id:fid(),title:t,who:waitingWho.value.trim(),follow:waitingFollow.value,type:waitingType.value});waitingTitle.value=waitingWho.value=waitingFollow.value="";flowSet("sle-flow-waiting",a)}
-function editWaiting(id){let a=getWaiting(),x=a.find(v=>v.id===id);editText(x,"title","Edit waiting item:");flowSet("sle-flow-waiting",a)}
-function waitingToActive(id){let w=getWaiting(),x=w.find(v=>v.id===id),a=getActive();if(a.length>=2){alert("In Flow already has two active items.");return}a.push({id:fid(),title:x.title,energy:"Steady energy",note:x.who?("Returned from "+x.who):""});flowSet("sle-flow-active",a);flowSet("sle-flow-waiting",w.filter(v=>v.id!==id))}
-function waitingToComplete(id){let w=getWaiting(),x=w.find(v=>v.id===id),c=getCompleted();c.unshift({id:fid(),title:x.title,date:new Date().toISOString().slice(0,10),lesson:"",celebrate:""});flowSet("sle-flow-completed",c);flowSet("sle-flow-waiting",w.filter(v=>v.id!==id))}
+async function editWaiting(id){let a=getWaiting(),x=a.find(v=>v.id===id);await editText(x,"title","Edit waiting item:");flowSet("sle-flow-waiting",a)}
+function waitingToActive(id){let w=getWaiting(),x=w.find(v=>v.id===id),a=getActive();if(a.length>=2){sleNotice("In Flow already has two active items.");return}a.push({id:fid(),title:x.title,energy:"Steady energy",note:x.who?("Returned from "+x.who):""});flowSet("sle-flow-active",a);flowSet("sle-flow-waiting",w.filter(v=>v.id!==id))}
+function waitingToComplete(id){let w=getWaiting(),x=w.find(v=>v.id===id),c=getCompleted();c.unshift({id:fid(),title:x.title,date:sleToday(),lesson:"",celebrate:""});flowSet("sle-flow-completed",c);flowSet("sle-flow-waiting",w.filter(v=>v.id!==id))}
 
 function getCompleted(){return flowGet("sle-flow-completed")}
-function addCompleted(){let t=completeTitle.value.trim();if(!t)return;let a=getCompleted();a.unshift({id:fid(),title:t,date:completeDate.value||new Date().toISOString().slice(0,10),lesson:completeLesson.value.trim(),celebrate:completeCelebrate.value.trim()});completeTitle.value=completeDate.value=completeLesson.value=completeCelebrate.value="";flowSet("sle-flow-completed",a)}
-function editCompleted(id){let a=getCompleted(),x=a.find(v=>v.id===id);editText(x,"lesson","Edit integration reflection:");flowSet("sle-flow-completed",a)}
+function addCompleted(){let t=completeTitle.value.trim();if(!t)return;let a=getCompleted();a.unshift({id:fid(),title:t,date:completeDate.value||sleToday(),lesson:completeLesson.value.trim(),celebrate:completeCelebrate.value.trim()});completeTitle.value=completeDate.value=completeLesson.value=completeCelebrate.value="";flowSet("sle-flow-completed",a)}
+async function editCompleted(id){let a=getCompleted(),x=a.find(v=>v.id===id);await editText(x,"lesson","Edit integration reflection:");flowSet("sle-flow-completed",a)}
 
 let mediaRecorder=null,audioChunks=[],pendingAudio="";
 async function toggleRecording(){
  const btn=document.getElementById("recordBtn");
  if(mediaRecorder&&mediaRecorder.state==="recording"){mediaRecorder.stop();btn.textContent="🎙 Record Audio Reflection";return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Audio recording is not supported in this browser. You can still save the written gratitude entry.");return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){sleNotice("Audio recording is not supported in this browser. You can still save the written gratitude entry.");return}
  try{
    const stream=await navigator.mediaDevices.getUserMedia({audio:true});audioChunks=[];
    mediaRecorder=new MediaRecorder(stream);
    mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
-   mediaRecorder.onstop=()=>{const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||"audio/webm"});const r=new FileReader();r.onloadend=()=>{pendingAudio=r.result;alert("Audio reflection captured. Save the moment to add it to your Gratitude Vault.");};r.readAsDataURL(blob);stream.getTracks().forEach(t=>t.stop())};
+   mediaRecorder.onstop=()=>{const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||"audio/webm"});const r=new FileReader();r.onloadend=()=>{pendingAudio=r.result;sleNotice("Audio reflection captured. Save the moment to add it to your Gratitude Vault.");};r.readAsDataURL(blob);stream.getTracks().forEach(t=>t.stop())};
    mediaRecorder.start();btn.textContent="■ Stop Recording";
- }catch(e){alert("Microphone access was not available. You can still save the written gratitude entry.");}
+ }catch(e){sleNotice("Microphone access was not available. You can still save the written gratitude entry.");}
 }
 function getGratitude(){return flowGet("sle-flow-gratitude")}
-function addGratitude(){let t=gratitudeTitle.value.trim(),text=gratitudeText.value.trim();if(!t&&!text)return;let a=getGratitude();a.unshift({id:fid(),title:t||"A moment I want to remember",tag:gratitudeTag.value,text,date:gratitudeDate.value||new Date().toISOString().slice(0,10),audio:pendingAudio});gratitudeTitle.value=gratitudeText.value=gratitudeDate.value="";pendingAudio="";flowSet("sle-flow-gratitude",a)}
-function editGratitude(id){let a=getGratitude(),x=a.find(v=>v.id===id);editText(x,"text","Edit gratitude reflection:");flowSet("sle-flow-gratitude",a)}
+function addGratitude(){let t=gratitudeTitle.value.trim(),text=gratitudeText.value.trim();if(!t&&!text)return;let a=getGratitude();a.unshift({id:fid(),title:t||"A moment I want to remember",tag:gratitudeTag.value,text,date:gratitudeDate.value||sleToday(),audio:pendingAudio});gratitudeTitle.value=gratitudeText.value=gratitudeDate.value="";pendingAudio="";flowSet("sle-flow-gratitude",a)}
+async function editGratitude(id){let a=getGratitude(),x=a.find(v=>v.id===id);await editText(x,"text","Edit gratitude reflection:");flowSet("sle-flow-gratitude",a)}
 
 function renderStayInFlow(){
  const focus=getFocus(),active=getActive(),waiting=getWaiting(),completed=getCompleted(),grat=getGratitude();
@@ -2867,10 +3336,10 @@ function renderStayInFlow(){
 function ccGet(k,d=[]){return spaceStorageGet(k,d)}
 function ccSet(k,v){spaceStorageSet(k,v,renderCreator)}
 function ccId(){return String(Date.now())+Math.random().toString(16).slice(2)}
-function ccDelete(key,id){if(!confirm("Delete this item?"))return;ccSet(key,ccGet(key).filter(x=>x.id!==id))}
-function ccEdit(key,id,field,label){let a=ccGet(key),x=a.find(v=>v.id===id);if(!x)return;let v=prompt(label,x[field]||"");if(v!==null&&v.trim()){x[field]=v.trim();ccSet(key,a)}}
+async function ccDelete(key,id){if(!await sleConfirm("Delete this item?"))return;ccSet(key,ccGet(key).filter(x=>x.id!==id))}
+async function ccEdit(key,id,field,label){let a=ccGet(key),x=a.find(v=>v.id===id);if(!x)return;let v=await slePrompt(label,x[field]||"");if(v!==null&&v.trim()){x[field]=v.trim();ccSet(key,a)}}
 
-function addPillar(){let a=ccGet("cc-pillars");if(a.length>=3){alert("Keep this week focused: choose no more than three pillars.");return}if(!pillarTitle.value.trim())return;a.push({id:ccId(),title:pillarTitle.value.trim(),goal:pillarGoal.value.trim(),platform:pillarPlatform.value,tone:pillarTone.value.trim()});pillarTitle.value=pillarGoal.value=pillarTone.value="";ccSet("cc-pillars",a)}
+function addPillar(){let a=ccGet("cc-pillars");if(a.length>=3){sleNotice("Keep this week focused: choose no more than three pillars.");return}if(!pillarTitle.value.trim())return;a.push({id:ccId(),title:pillarTitle.value.trim(),goal:pillarGoal.value.trim(),platform:pillarPlatform.value,tone:pillarTone.value.trim()});pillarTitle.value=pillarGoal.value=pillarTone.value="";ccSet("cc-pillars",a)}
 function addTrend(){if(!trendName.value.trim())return;let a=ccGet("cc-trends");a.unshift({id:ccId(),name:trendName.value.trim(),link:trendLink.value.trim(),platform:trendPlatform.value,use:trendUse.value.trim()});trendName.value=trendLink.value=trendUse.value="";ccSet("cc-trends",a)}
 function addHook(){if(!hookText.value.trim())return;let a=ccGet("cc-hooks");a.unshift({id:ccId(),type:hookType.value,text:hookText.value.trim(),caption:hookCaption.value.trim()});hookText.value=hookCaption.value="";ccSet("cc-hooks",a)}
 function addVisual(){if(!visualTitle.value.trim())return;let a=ccGet("cc-visuals");a.unshift({id:ccId(),title:visualTitle.value.trim(),link:visualLink.value.trim(),note:visualNote.value.trim()});visualTitle.value=visualLink.value=visualNote.value="";ccSet("cc-visuals",a)}
@@ -2893,7 +3362,7 @@ function sendToStudio(sourceKey,sourceId,mapper){
    const el=document.getElementById("studioSendConfirm");
    if(el){el.textContent=`"${newIdea.title}" sent to Production Studio.`;el.style.opacity="1";setTimeout(()=>{if(el)el.style.opacity="0"},2500)}
  } else {
-   alert(`"${newIdea.title}" sent to Production Studio — find it in Creative Command Center.`);
+   sleNotice(`"${newIdea.title}" sent to Production Studio — find it in Creative Command Center.`);
  }
 }
 function scriptToStudio(id){sendToStudio("cc-scripts",id,x=>({title:x.title,platform:x.platform||"",note:x.text||""}))}
@@ -2927,7 +3396,7 @@ let ccCursor=new Date();ccCursor.setDate(1);
 function ccChangeMonth(n){ccCursor.setMonth(ccCursor.getMonth()+n);renderCCCalendar()}
 function ccToday(){ccCursor=new Date();ccCursor.setDate(1);renderCCCalendar()}
 function ccDateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
-function scheduleIdea(id){let a=ccGet("cc-ideas"),x=a.find(v=>v.id===id);if(!x)return;let d=prompt("Publish date (YYYY-MM-DD):",x.date||"");if(d!==null){x.date=d.trim();x.status="Ready";ccSet("cc-ideas",a)}}
+async function scheduleIdea(id){let a=ccGet("cc-ideas"),x=a.find(v=>v.id===id);if(!x)return;let d=await sleDialog({message:"Publish date:",input:true,value:x.date||"",type:"date",okText:"Save"});if(d!==null){x.date=d.trim();x.status="Ready";ccSet("cc-ideas",a)}}
 
 function renderCreator(){
  const pillars=ccGet("cc-pillars"),ideas=ccGet("cc-ideas"),trends=ccGet("cc-trends"),analytics=ccGet("cc-analytics");
@@ -2990,8 +3459,8 @@ function renderCCCalendar(){
 function ilGet(k,d=[]){return spaceStorageGet(k,d)}
 function ilSet(k,v){spaceStorageSet(k,v,renderIntegration)}
 function ilId(){return String(Date.now())+Math.random().toString(16).slice(2)}
-function ilDelete(k,id){if(!confirm("Delete this item?"))return;ilSet(k,ilGet(k).filter(x=>x.id!==id))}
-function ilEdit(k,id,field,label){let a=ilGet(k),x=a.find(v=>v.id===id);if(!x)return;let v=prompt(label,x[field]||"");if(v!==null&&v.trim()){x[field]=v.trim();ilSet(k,a)}}
+async function ilDelete(k,id){if(!await sleConfirm("Delete this item?"))return;ilSet(k,ilGet(k).filter(x=>x.id!==id))}
+async function ilEdit(k,id,field,label){let a=ilGet(k),x=a.find(v=>v.id===id);if(!x)return;let v=await slePrompt(label,x[field]||"");if(v!==null&&v.trim()){x[field]=v.trim();ilSet(k,a)}}
 
 let ilRecorder=null,ilChunks=[],ilAudio={brain:"",mental:"",bloom:""},ilRecordingTarget="";
 async function toggleILRecording(target){
@@ -2999,23 +3468,23 @@ async function toggleILRecording(target){
  if(ilRecorder&&ilRecorder.state==="recording"){
    ilRecorder.stop(); if(btn)btn.textContent="🎙 Record Voice Note"; return;
  }
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Voice recording is not supported in this browser.");return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){sleNotice("Voice recording is not supported in this browser.");return}
  try{
    const stream=await navigator.mediaDevices.getUserMedia({audio:true});ilChunks=[];ilRecordingTarget=target;
    ilRecorder=new MediaRecorder(stream);
    ilRecorder.ondataavailable=e=>ilChunks.push(e.data);
-   ilRecorder.onstop=()=>{const blob=new Blob(ilChunks,{type:ilRecorder.mimeType||"audio/webm"});const r=new FileReader();r.onloadend=()=>{ilAudio[ilRecordingTarget]=r.result;alert("Voice note captured. Save the entry to keep it.");};r.readAsDataURL(blob);stream.getTracks().forEach(t=>t.stop())};
+   ilRecorder.onstop=()=>{const blob=new Blob(ilChunks,{type:ilRecorder.mimeType||"audio/webm"});const r=new FileReader();r.onloadend=()=>{ilAudio[ilRecordingTarget]=r.result;sleNotice("Voice note captured. Save the entry to keep it.");};r.readAsDataURL(blob);stream.getTracks().forEach(t=>t.stop())};
    ilRecorder.start();if(btn)btn.textContent="■ Stop Recording";
- }catch(e){alert("Microphone access was not available.");}
+ }catch(e){sleNotice("Microphone access was not available.");}
 }
 
 function addBrainDump(){
  const t=brainText.value.trim();if(!t&&!ilAudio.brain)return;
- let a=ilGet("il-brain");a.unshift({id:ilId(),text:t||"Voice note",tag:brainTag.value,date:brainDate.value||new Date().toISOString().slice(0,10),audio:ilAudio.brain});brainText.value=brainDate.value="";ilAudio.brain="";ilSet("il-brain",a)
+ let a=ilGet("il-brain");a.unshift({id:ilId(),text:t||"Voice note",tag:brainTag.value,date:brainDate.value||sleToday(),audio:ilAudio.brain});brainText.value=brainDate.value="";ilAudio.brain="";ilSet("il-brain",a)
 }
 function saveMentalClear(){
  const t=mentalText.value.trim();if(!t&&!ilAudio.mental)return;
- let a=ilGet("il-mental");a.unshift({id:ilId(),text:t||"Voice reflection",label:mentalLabel.value,date:mentalDate.value||new Date().toISOString().slice(0,10),audio:ilAudio.mental});mentalText.value=mentalDate.value="";ilAudio.mental="";ilSet("il-mental",a)
+ let a=ilGet("il-mental");a.unshift({id:ilId(),text:t||"Voice reflection",label:mentalLabel.value,date:mentalDate.value||sleToday(),audio:ilAudio.mental});mentalText.value=mentalDate.value="";ilAudio.mental="";ilSet("il-mental",a)
 }
 const overwhelmPrompts=[
 "What’s screaming the loudest in my mind right now?",
@@ -3029,11 +3498,11 @@ let overwhelmIndex=0;
 function nextOverwhelmPrompt(){overwhelmIndex=(overwhelmIndex+1)%overwhelmPrompts.length;overwhelmPrompt.textContent=overwhelmPrompts[overwhelmIndex]}
 function saveOverwhelm(){
  let r=overwhelmResponse.value.trim(),n=overwhelmNext.value.trim();if(!r&&!n)return;
- let a=ilGet("il-overwhelm");a.unshift({id:ilId(),prompt:overwhelmPrompts[overwhelmIndex],response:r,next:n,date:new Date().toISOString().slice(0,10)});overwhelmResponse.value=overwhelmNext.value="";ilSet("il-overwhelm",a)
+ let a=ilGet("il-overwhelm");a.unshift({id:ilId(),prompt:overwhelmPrompts[overwhelmIndex],response:r,next:n,date:sleToday()});overwhelmResponse.value=overwhelmNext.value="";ilSet("il-overwhelm",a)
 }
 function addBloom(){
  if(!bloomTitle.value.trim()&&!ilAudio.bloom)return;
- let a=ilGet("il-bloom");a.unshift({id:ilId(),title:bloomTitle.value.trim()||"Untitled download",type:bloomType.value,note:bloomNote.value.trim(),state:bloomState.value,audio:ilAudio.bloom,date:new Date().toISOString().slice(0,10)});bloomTitle.value=bloomNote.value="";ilAudio.bloom="";ilSet("il-bloom",a)
+ let a=ilGet("il-bloom");a.unshift({id:ilId(),title:bloomTitle.value.trim()||"Untitled download",type:bloomType.value,note:bloomNote.value.trim(),state:bloomState.value,audio:ilAudio.bloom,date:sleToday()});bloomTitle.value=bloomNote.value="";ilAudio.bloom="";ilSet("il-bloom",a)
 }
 function setBloomState(id,state){let a=ilGet("il-bloom"),x=a.find(v=>v.id===id);if(x)x.state=state;ilSet("il-bloom",a)}
 function brainToStudio(id){sendToStudio("il-brain",id,x=>({title:x.text,platform:"",note:"From Brain Dump"}))}
@@ -3070,15 +3539,15 @@ function renderIntegration(){
 function bGet(k,d=[]){return spaceStorageGet(k,d)}
 function bSet(k,v){spaceStorageSet(k,v,renderBecoming)}
 function bId(){return String(Date.now())+Math.random().toString(16).slice(2)}
-function bDelete(k,id){if(!confirm("Delete this entry?"))return;bSet(k,bGet(k).filter(x=>x.id!==id))}
-function bEdit(k,id,field,label){let a=bGet(k),x=a.find(v=>v.id===id);if(!x)return;let v=prompt(label,x[field]||"");if(v!==null&&v.trim()){x[field]=v.trim();bSet(k,a)}}
+async function bDelete(k,id){if(!await sleConfirm("Delete this entry?"))return;bSet(k,bGet(k).filter(x=>x.id!==id))}
+async function bEdit(k,id,field,label){let a=bGet(k),x=a.find(v=>v.id===id);if(!x)return;let v=await slePrompt(label,x[field]||"");if(v!==null&&v.trim()){x[field]=v.trim();bSet(k,a)}}
 function saveIdentityBridge(){
  localStorage.setItem("becoming-identity",JSON.stringify({before:identityBefore.value,after:identityAfter.value}));
  renderBecoming();
  const el=document.getElementById("identityConfirm");
  if(el){el.textContent="Saved.";el.style.opacity="1"}
 }
-function addTransformation(){if(!transformTitle.value.trim())return;let a=bGet("becoming-transform");a.unshift({id:bId(),title:transformTitle.value.trim(),date:transformDate.value||new Date().toISOString().slice(0,10),note:transformNote.value.trim()});transformTitle.value=transformDate.value=transformNote.value="";bSet("becoming-transform",a)}
+function addTransformation(){if(!transformTitle.value.trim())return;let a=bGet("becoming-transform");a.unshift({id:bId(),title:transformTitle.value.trim(),date:transformDate.value||sleToday(),note:transformNote.value.trim()});transformTitle.value=transformDate.value=transformNote.value="";bSet("becoming-transform",a)}
 function addRelease(){if(!releasePattern.value.trim())return;let a=bGet("becoming-release");a.unshift({id:bId(),pattern:releasePattern.value.trim(),origin:releaseOrigin.value.trim(),served:releaseServed.value.trim(),statement:releaseStatement.value.trim(),date:releaseDate.value,symbol:releaseSymbol.value.trim()});releasePattern.value=releaseOrigin.value=releaseServed.value=releaseStatement.value=releaseDate.value=releaseSymbol.value="";bSet("becoming-release",a)}
 function addGrowth(){if(!growthTitle.value.trim())return;let a=bGet("becoming-growth");a.unshift({id:bId(),title:growthTitle.value.trim(),mindset:growthMindset.value.trim(),area:growthArea.value,tender:growthTender.value.trim(),gentle:growthGentle.value.trim()});growthTitle.value=growthMindset.value=growthTender.value=growthGentle.value="";bSet("becoming-growth",a)}
 function releaseToGrowth(id){
@@ -3093,10 +3562,10 @@ let becomingRecorder=null,becomingChunks=[],becomingAudio="";
 async function toggleBecomingAudio(){
  const btn=document.getElementById("winRecordBtn");
  if(becomingRecorder&&becomingRecorder.state==="recording"){becomingRecorder.stop();btn.textContent="🎙 Record Voice Note";return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Voice recording is not supported in this browser.");return}
- try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});becomingChunks=[];becomingRecorder=new MediaRecorder(stream);becomingRecorder.ondataavailable=e=>becomingChunks.push(e.data);becomingRecorder.onstop=()=>{const blob=new Blob(becomingChunks,{type:becomingRecorder.mimeType||"audio/webm"});const r=new FileReader();r.onloadend=()=>{becomingAudio=r.result;alert("Voice note captured. Save the win to keep it.");};r.readAsDataURL(blob);stream.getTracks().forEach(t=>t.stop())};becomingRecorder.start();btn.textContent="■ Stop Recording"}catch(e){alert("Microphone access was not available.")}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){sleNotice("Voice recording is not supported in this browser.");return}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});becomingChunks=[];becomingRecorder=new MediaRecorder(stream);becomingRecorder.ondataavailable=e=>becomingChunks.push(e.data);becomingRecorder.onstop=()=>{const blob=new Blob(becomingChunks,{type:becomingRecorder.mimeType||"audio/webm"});const r=new FileReader();r.onloadend=()=>{becomingAudio=r.result;sleNotice("Voice note captured. Save the win to keep it.");};r.readAsDataURL(blob);stream.getTracks().forEach(t=>t.stop())};becomingRecorder.start();btn.textContent="■ Stop Recording"}catch(e){sleNotice("Microphone access was not available.")}
 }
-function addWin(){if(!winTitle.value.trim()&&!becomingAudio)return;let a=bGet("becoming-wins");a.unshift({id:bId(),title:winTitle.value.trim()||"A win I want to remember",date:winDate.value||new Date().toISOString().slice(0,10),wisdom:winWisdom.value.trim(),source:winSource.value.trim(),audio:becomingAudio});winTitle.value=winDate.value=winWisdom.value=winSource.value="";becomingAudio="";bSet("becoming-wins",a)}
+function addWin(){if(!winTitle.value.trim()&&!becomingAudio)return;let a=bGet("becoming-wins");a.unshift({id:bId(),title:winTitle.value.trim()||"A win I want to remember",date:winDate.value||sleToday(),wisdom:winWisdom.value.trim(),source:winSource.value.trim(),audio:becomingAudio});winTitle.value=winDate.value=winWisdom.value=winSource.value="";becomingAudio="";bSet("becoming-wins",a)}
 
 function renderBecoming(){
  const trans=bGet("becoming-transform"),rel=bGet("becoming-release"),growth=bGet("becoming-growth"),wins=bGet("becoming-wins");
@@ -3113,9 +3582,9 @@ function renderBecoming(){
 function sGet(k,d=[]){return spaceStorageGet(k,d)}
 function sSet(k,v){spaceStorageSet(k,v,renderSpiritual)}
 function sId(){return String(Date.now())+Math.random().toString(16).slice(2)}
-function sDelete(k,id){if(!confirm("Delete this spiritual reflection?"))return;sSet(k,sGet(k).filter(x=>x.id!==id))}
+async function sDelete(k,id){if(!await sleConfirm("Delete this spiritual reflection?"))return;sSet(k,sGet(k).filter(x=>x.id!==id))}
 function saveMoonEntry(){
- let a=sGet("spirit-moon");a.unshift({id:sId(),date:moonDate.value||new Date().toISOString().slice(0,10),phase:moonPhase.value,feeling:moonFeeling.value.trim(),newPrompt:newMoonPrompt.value.trim(),newRitual:newMoonRitual.value.trim(),fullPrompt:fullMoonPrompt.value.trim(),fullRitual:fullMoonRitual.value.trim()});moonDate.value=moonFeeling.value="";sSet("spirit-moon",a)
+ let a=sGet("spirit-moon");a.unshift({id:sId(),date:moonDate.value||sleToday(),phase:moonPhase.value,feeling:moonFeeling.value.trim(),newPrompt:newMoonPrompt.value.trim(),newRitual:newMoonRitual.value.trim(),fullPrompt:fullMoonPrompt.value.trim(),fullRitual:fullMoonRitual.value.trim()});moonDate.value=moonFeeling.value="";sSet("spirit-moon",a)
 }
 const weeklyPrompts=[
 "What is my spirit asking me to notice this week?",
@@ -3131,15 +3600,15 @@ let spiritualRecorder=null,spiritChunks=[],spiritAudio="";
 async function toggleSpiritualAudio(){
  const btn=document.getElementById("spiritRecordBtn");
  if(spiritualRecorder&&spiritualRecorder.state==="recording"){spiritualRecorder.stop();btn.textContent="🎙 Voice Reflection";return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Voice recording is not supported in this browser.");return}
- try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});spiritChunks=[];spiritualRecorder=new MediaRecorder(stream);spiritualRecorder.ondataavailable=e=>spiritChunks.push(e.data);spiritualRecorder.onstop=()=>{const blob=new Blob(spiritChunks,{type:spiritualRecorder.mimeType||"audio/webm"});const r=new FileReader();r.onloadend=()=>{spiritAudio=r.result;alert("Voice reflection captured. Save the weekly reflection to keep it.");};r.readAsDataURL(blob);stream.getTracks().forEach(t=>t.stop())};spiritualRecorder.start();btn.textContent="■ Stop Recording"}catch(e){alert("Microphone access was not available.")}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){sleNotice("Voice recording is not supported in this browser.");return}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});spiritChunks=[];spiritualRecorder=new MediaRecorder(stream);spiritualRecorder.ondataavailable=e=>spiritChunks.push(e.data);spiritualRecorder.onstop=()=>{const blob=new Blob(spiritChunks,{type:spiritualRecorder.mimeType||"audio/webm"});const r=new FileReader();r.onloadend=()=>{spiritAudio=r.result;sleNotice("Voice reflection captured. Save the weekly reflection to keep it.");};r.readAsDataURL(blob);stream.getTracks().forEach(t=>t.stop())};spiritualRecorder.start();btn.textContent="■ Stop Recording"}catch(e){sleNotice("Microphone access was not available.")}
 }
 function saveWeeklyFocus(){
- let a=sGet("spirit-weekly");a.unshift({id:sId(),prompt:weeklyPrompts[weeklyPromptIndex],response:weeklyResponse.value.trim(),sync:weeklySync.value.trim(),audio:spiritAudio,date:new Date().toISOString().slice(0,10)});weeklyResponse.value=weeklySync.value="";spiritAudio="";sSet("spirit-weekly",a)
+ let a=sGet("spirit-weekly");a.unshift({id:sId(),prompt:weeklyPrompts[weeklyPromptIndex],response:weeklyResponse.value.trim(),sync:weeklySync.value.trim(),audio:spiritAudio,date:sleToday()});weeklyResponse.value=weeklySync.value="";spiritAudio="";sSet("spirit-weekly",a)
 }
 function addHealingLog(){
  if(!healingInsight.value.trim())return;
- let a=sGet("spirit-healing");a.unshift({id:sId(),source:healingSource.value,date:healingDate.value||new Date().toISOString().slice(0,10),insight:healingInsight.value.trim(),anchor:healingAnchor.value.trim(),support:healingSupport.value.trim()});healingDate.value=healingInsight.value=healingAnchor.value=healingSupport.value="";sSet("spirit-healing",a)
+ let a=sGet("spirit-healing");a.unshift({id:sId(),source:healingSource.value,date:healingDate.value||sleToday(),insight:healingInsight.value.trim(),anchor:healingAnchor.value.trim(),support:healingSupport.value.trim()});healingDate.value=healingInsight.value=healingAnchor.value=healingSupport.value="";sSet("spirit-healing",a)
 }
 function renderSpiritual(){
  renderMoonTracker();
@@ -3290,7 +3759,7 @@ function renderMapRooms(){
 function chooseFeeling(btn,feeling){
  document.querySelectorAll("#feelChips button").forEach(x=>x.classList.remove("on"));
  if(btn)btn.classList.add("on");
- const key=new Date().toISOString().slice(0,10);
+ const key=sleToday();
  localStorage.setItem("sle-today-feeling",feeling);
  localStorage.setItem("sle-today-feeling-"+key,feeling);
  updateTodaySaveStatus();
@@ -3300,7 +3769,7 @@ function renderShellToday(){
   const part=hour<12?"morning":hour<17?"afternoon":"evening";
   if(document.getElementById("shellDaypart"))shellDaypart.textContent=part;
   if(document.getElementById("shellTodayDate"))shellTodayDate.textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
-  const dayKey=d.toISOString().slice(0,10);
+  const dayKey=sleISO(d);
   const feeling=localStorage.getItem("sle-today-feeling-"+dayKey)||localStorage.getItem("sle-today-feeling");
   document.querySelectorAll("#feelChips button").forEach(b=>b.classList.toggle("on",b.textContent===feeling));
   updateTodaySaveStatus();
@@ -3347,7 +3816,7 @@ function toggleSpaceChoice(id,rootId,countId){
     if(pendingSpaces.length===3){
       // Informational only — every Space stays reachable regardless of
       // how many are "in focus." This never blocks the selection.
-      alert("Most people find about three feels spacious to start — but add as many as feel supportive. You can always adjust later.");
+      sleNotice("Most people find about three feels spacious to start — but add as many as feel supportive. You can always adjust later.");
     }
     pendingSpaces.push(id);
   }
@@ -3366,7 +3835,7 @@ function openOnboarding(force=false){
   document.getElementById("onboardingOverlay")?.classList.add("open");
 }
 function finishOnboarding(){
-  if(pendingSpaces.length===0){alert("Choose at least one space that feels supportive right now.");return}
+  if(pendingSpaces.length===0){sleNotice("Choose at least one space that feels supportive right now.");return}
   setActiveSpaces(pendingSpaces);
   localStorage.setItem("sle-onboarded","yes");
   document.getElementById("onboardingOverlay")?.classList.remove("open");
@@ -3432,14 +3901,14 @@ const FEELING_GUIDES={
 };
 
 function beginFeelingPath(){
- const key=new Date().toISOString().slice(0,10);
+ const key=sleToday();
  let feeling=localStorage.getItem("sle-today-feeling-"+key)||localStorage.getItem("sle-today-feeling");
  if(!feeling){
    const active=document.querySelector("#feelChips button.on");
    if(active)feeling=active.textContent.trim();
  }
  if(!feeling){
-   alert("Choose how you want today to feel first.");
+   sleNotice("Choose how you want today to feel first.");
    return;
  }
  localStorage.setItem("sle-today-feeling",feeling);
@@ -3448,7 +3917,7 @@ function beginFeelingPath(){
 }
 function openDailyGuide(feeling){
  const g=FEELING_GUIDES[feeling];
- if(!g){alert("Please choose how you want today to feel.");return;}
+ if(!g){sleNotice("Please choose how you want today to feel.");return;}
 
  document.querySelectorAll(".shell-page,.daily-guide-page").forEach(el=>el.classList.remove("active"));
  ["flowPage","creatorPage","integrationPage","becomingPage","spiritualPage"].forEach(id=>{
@@ -3459,7 +3928,7 @@ function openDailyGuide(feeling){
 
  const page=document.getElementById("dailyGuidePage");
  if(!page){
-   alert("The daily guide could not be loaded. Please refresh and try again.");
+   sleNotice("The daily guide could not be loaded. Please refresh and try again.");
    return;
  }
  page.style.display="block";
@@ -3481,7 +3950,7 @@ function openDailyGuide(feeling){
 
  const response=document.getElementById("dailyGuideResponse");
  if(response){
-   response.value=localStorage.getItem("sle-guide-response-"+new Date().toISOString().slice(0,10))||"";
+   response.value=localStorage.getItem("sle-guide-response-"+sleToday())||"";
  }
 
  const back=document.getElementById("backToShell");
@@ -3490,7 +3959,7 @@ function openDailyGuide(feeling){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function saveDailyGuide(){
- const day=new Date().toISOString().slice(0,10);
+ const day=sleToday();
  const feeling=localStorage.getItem("sle-today-feeling-"+day)||localStorage.getItem("sle-today-feeling")||"";
  const actions=[...document.querySelectorAll('[data-feeling-action]')].map((el,i)=>({
    index:i,
@@ -3518,7 +3987,7 @@ function saveDailyGuide(){
 }
 function playDailyGuideAudio(btn){
  btn.textContent=btn.textContent==="▶"?"Ⅱ":"▶";
- alert("This is the audio location. Your Loom recording or future hosted audio can be connected here.");
+ sleNotice("This is the audio location. Your Loom recording or future hosted audio can be connected here.");
 }
 function openHelpGuide(){document.getElementById("helpOverlay")?.classList.add("open")}
 function closeHelpGuide(){document.getElementById("helpOverlay")?.classList.remove("open")}
@@ -3549,7 +4018,7 @@ const _originalOpenDailyGuide=openDailyGuide;
 openDailyGuide=function(feeling){
  _originalOpenDailyGuide(feeling);
  injectMicroActions(feeling);
- const day=new Date().toISOString().slice(0,10);
+ const day=sleToday();
  try{
    const record=JSON.parse(localStorage.getItem("sle-daily-record-"+day)||"null");
    if(record && Array.isArray(record.actions)){
@@ -3574,7 +4043,7 @@ function resumeFeelingPath(){
 }
 
 function openEveningClose(){
- const key=new Date().toISOString().slice(0,10);
+ const key=sleToday();
  try{
   const saved=JSON.parse(localStorage.getItem("sle-evening-"+key)||"{}");
   eveningGood.value=saved.good||"";
@@ -3584,7 +4053,7 @@ function openEveningClose(){
  document.getElementById("eveningOverlay")?.classList.add("open");
 }
 function saveEveningClose(){
- const key=new Date().toISOString().slice(0,10);
+ const key=sleToday();
  localStorage.setItem("sle-evening-"+key,JSON.stringify({
    good:eveningGood.value.trim(),
    release:eveningRelease.value.trim(),
@@ -3620,7 +4089,7 @@ function showTodayActiveSpaces(){
 function updateTodaySaveStatus(){
  const el=document.getElementById("todaySaveStatus");
  if(!el)return;
- const day=new Date().toISOString().slice(0,10);
+ const day=sleToday();
  const feeling=localStorage.getItem("sle-today-feeling-"+day);
  const record=localStorage.getItem("sle-daily-record-"+day);
  const evening=localStorage.getItem("sle-evening-"+day);
@@ -3631,10 +4100,10 @@ function updateTodaySaveStatus(){
 }
 
 
-function removeActiveSpace(id){
+async function removeActiveSpace(id){
  const s=SLE_SPACE_CATALOG.find(x=>x.id===id);
  if(!s)return;
- if(!confirm(`Remove ${s.title} from the Spaces you're tending right now? Your saved information inside the Space will remain.`))return;
+ if(!await sleConfirm(`Remove ${s.title} from the Spaces you're tending right now? Your saved information inside the Space will remain.`))return;
  const updated=getActiveSpaces().filter(x=>x!==id);
  setActiveSpaces(updated);
  pendingSpaces=[...updated];
