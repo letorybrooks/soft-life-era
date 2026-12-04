@@ -1159,6 +1159,76 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
   body{padding-bottom:86px}
 }
 </style>
+
+<style id="sleRedesign">
+/* ===== Redesign layer: calmer structure, sidebar, soft cards ===== */
+:root{--card-shadow:0 12px 34px rgba(124,78,74,.07)}
+body{background:#FFFBF8}
+.shell-page{padding-top:40px}
+.today-welcome{position:relative;overflow:hidden;display:block!important;min-height:300px;padding:44px!important;border-radius:32px!important;background:linear-gradient(115deg,#fff 0%,#FEEEE8 45%,#F9D3D0 100%)!important;margin-bottom:22px!important}
+.today-welcome .hero-text{position:relative;z-index:1;max-width:60%}
+.today-welcome h1{margin:6px 0 18px!important}
+.hero-art{position:absolute;right:-10px;top:0;height:100%;width:40%;max-width:420px;opacity:.95}
+.hero-link{border:0;background:transparent;color:#8d6d69;font-size:13px;cursor:pointer;margin-top:12px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.sle-next{margin:0!important;padding:0!important;max-width:none}
+.sle-next-card{background:rgba(255,255,255,.78)!important;border:1px solid rgba(255,255,255,.9);box-shadow:var(--card-shadow);padding:20px 22px!important}
+.today-grid{grid-template-columns:1fr 1fr!important;gap:22px!important}
+.today-card{border-radius:26px!important;box-shadow:var(--card-shadow);border:1px solid #F3E3DD!important}
+.today-card .eyebrow{letter-spacing:.14em;text-transform:uppercase;color:#a27b76}
+.today-card.today-feel{background:#fff!important;border-radius:26px!important;padding:28px!important}
+.today-card.become{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:#563D3B!important;border-color:#563D3B!important;color:#FFF3EE}
+.today-card.become h3,.today-card.become .eyebrow{color:#FFF3EE}
+.today-card.become p{color:#F1D8CF!important;max-width:520px}
+.today-card.become .primary-action{background:#F9D3D0;color:#563D3B}
+.today-card.become .secondary-action{border-color:#C98685;color:#FFF3EE}
+.become-actions{display:flex;gap:10px;flex-wrap:wrap}
+.my-spaces-strip{grid-template-columns:repeat(3,1fr)!important;gap:16px!important}
+.space-tile,.pick-space{border-radius:24px!important;border:1px solid transparent!important;box-shadow:var(--card-shadow)}
+.space-tile:nth-child(9n+1),.pick-space:nth-child(9n+1){background:#F4E1DB!important}
+.space-tile:nth-child(9n+2),.pick-space:nth-child(9n+2){background:#E7EBE0!important}
+.space-tile:nth-child(9n+3),.pick-space:nth-child(9n+3){background:#EFE3D5!important}
+.space-tile:nth-child(9n+4),.pick-space:nth-child(9n+4){background:#E9E7D9!important}
+.space-tile:nth-child(9n+5),.pick-space:nth-child(9n+5){background:#E6E9EA!important}
+.space-tile:nth-child(9n+6),.pick-space:nth-child(9n+6){background:#EFE1E9!important}
+.space-tile:nth-child(9n+7),.pick-space:nth-child(9n+7){background:#E7E3EE!important}
+.space-tile:nth-child(9n+8),.pick-space:nth-child(9n+8){background:#F2E0D4!important}
+.space-tile:nth-child(9n+9),.pick-space:nth-child(9n+9){background:#E3E6EE!important}
+.pick-space.selected{border-color:var(--clay)!important}
+.space-tile.add-space{background:#fff!important;border:1px dashed var(--clay)!important}
+.space-tile-actions button:not(:first-child){display:none!important}
+.space-manage-note{display:none!important}
+.space-picker-grid{grid-template-columns:repeat(3,1fr)!important;gap:18px!important}
+.lbl-q{display:none}
+@media(min-width:901px){
+  body{padding-left:252px}
+  .sle-shell-nav{position:fixed!important;left:0;top:0;bottom:0;width:252px;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:22px!important;padding:30px 18px!important;background:#FFFDFA!important;border-bottom:0!important;border-right:1px solid #F0E2DC;overflow-y:auto;backdrop-filter:none}
+  .sle-shell-brand{font-size:32px!important;padding:0 8px}
+  .sle-shell-links{flex-direction:column!important;align-items:stretch!important;gap:4px!important}
+  .sle-shell-links button{display:flex!important;align-items:center;gap:12px;text-align:left;padding:13px 16px!important;font-size:15px!important;border-radius:14px!important;color:var(--ink)!important}
+  .sle-shell-links button::before{content:attr(data-icon);width:22px;text-align:center;font-size:16px}
+  .sle-shell-links button.active{background:#F9D3D0!important;color:var(--ink)!important;font-weight:600}
+  .sle-shell-links button:hover{background:#FEEEE8}
+  .sle-nav-right{flex-direction:column-reverse!important;align-items:stretch!important;gap:10px!important}
+  .sle-capture-btn{padding:14px!important;font-size:14px!important;text-align:center;box-shadow:0 8px 20px rgba(193,107,98,.25)}
+  .sle-search-btn{display:flex!important;align-items:center;gap:8px;text-align:left;padding:12px 16px!important;font-size:14px!important;border:1px solid #F0E2DC!important;border-radius:14px!important;background:#fff!important}
+  .sle-side-foot{margin-top:auto;font-size:13px;color:#8d6d69;padding:0 8px;line-height:1.5}
+  .back-to-shell{top:0!important;padding:10px 48px!important;border-bottom:1px solid #F3E3DD}
+  .lbl-help{display:inline}
+}
+@media(max-width:900px){
+  .sle-side-foot{display:none}
+  .today-welcome{padding:26px!important;min-height:0}
+  .today-welcome .hero-text{max-width:100%}
+  .hero-art{opacity:.28;width:60%}
+  .today-grid{grid-template-columns:1fr!important}
+  .my-spaces-strip,.space-picker-grid{grid-template-columns:1fr!important}
+  .lbl-help{display:none}
+  .workspace,.app-page{overflow-x:hidden;max-width:100vw}
+  .workspace{padding:36px 5vw 110px!important}
+  .work-head{grid-template-columns:1fr!important;gap:18px!important;margin-bottom:28px!important}
+  .workspace *{min-width:0}
+}
+</style>
 </head>
 <body>
 
@@ -1581,8 +1651,9 @@ function sleHolding(){
   // appointments, next 7 days
   try{
     const evs = getCalendarEvents(); const rows = [];
+    const nowHM = String(new Date().getHours()).padStart(2,"0")+":"+String(new Date().getMinutes()).padStart(2,"0");
     for(let i=0;i<7;i++){ const d = new Date(today); d.setDate(d.getDate()+i);
-      eventsForDate(evs,d).forEach(e => rows.push({ d, e })) }
+      eventsForDate(evs,d).forEach(e => { if(i === 0 && e.time && e.time < nowHM) return; rows.push({ d, e }) }) }
     rows.sort((a,b) => a.d - b.d || (a.e.time||"99").localeCompare(b.e.time||"99"));
     rows.forEach(r => out.push({ icon:"🗓", text:r.e.title + (r.e.person ? " · "+r.e.person : ""), meta:fmtDay(r.d)+(r.e.time ? " · "+fmtTime(r.e.time) : ""), go:"openSpace('home')", group:"events" }));
   }catch(e){}
@@ -1865,7 +1936,7 @@ document.addEventListener("DOMContentLoaded", () => {
     b.onclick = () => sleOpenCapture("", "<em>" + q + "</em> A word or a sentence is enough.");
   };
   const _os = openSpace;
-  openSpace = function(id){ const r = _os.apply(this, arguments); try{ showInvite(id) }catch(e){} return r };
+  openSpace = function(id){ const r = _os.apply(this, arguments); try{ showInvite(id) }catch(e){} try{ document.querySelectorAll(".sle-shell-links [data-shell]").forEach(b => b.classList.toggle("active", b.dataset.shell === "spaces")) }catch(e){} return r };
 
   ["chooseFeeling","saveDailyGuide","saveEveningClose"].forEach(fn => {
     const o = window[fn]; if(typeof o !== "function") return;
@@ -1879,15 +1950,16 @@ document.addEventListener("DOMContentLoaded", () => {
 <nav class="sle-shell-nav" id="sleShellNav">
   <div class="sle-shell-brand">Soft Life <em>Era</em></div>
   <div class="sle-shell-links">
-    <button data-shell="today" onclick="showShellPage('today')" class="active">Today</button>
-    <button data-shell="spaces" onclick="showTodayActiveSpaces()">My Spaces</button>
-    <button data-shell="community" onclick="showShellPage('community')">Community</button>
-    <button data-shell="profile" onclick="showShellPage('profile')">Profile</button><button onclick="openHelpGuide()">?</button>
+    <button data-shell="today" data-icon="☀" onclick="showShellPage('today')" class="active">Today</button>
+    <button data-shell="spaces" data-icon="✿" onclick="showTodayActiveSpaces()">My Spaces</button>
+    <button data-shell="community" data-icon="♡" onclick="showShellPage('community')">Community</button>
+    <button data-shell="profile" data-icon="◉" onclick="showShellPage('profile')">Profile</button><button data-icon="?" onclick="openHelpGuide()" aria-label="How this works"><span class="lbl-help">How this works</span><span class="lbl-q">?</span></button>
   </div>
   <div class="sle-nav-right">
-    <button class="sle-search-btn" onclick="sleOpenSearch()" aria-label="Search and jump to anything (Ctrl+K)" title="Go to… (Ctrl+K)">🔍</button>
+    <button class="sle-search-btn" onclick="sleOpenSearch()" aria-label="Search and jump to anything (Ctrl+K)" title="Go to… (Ctrl+K)"><span>🔍</span><span class="lbl-go"> Go to…</span></button>
     <button class="sle-links-capture sle-capture-btn" onclick="sleOpenCapture()" style="border:0;border-radius:999px;padding:9px 16px;font-size:11px;cursor:pointer;white-space:nowrap">＋ Save a thought</button>
   </div>
+  <div class="sle-side-foot">A life that feels like yours.</div>
 </nav>
 <nav id="sleTabBar" aria-label="Main">
   <button data-shell="today" onclick="showShellPage('today')"><span class="ic">☀</span>Today</button>
@@ -1900,13 +1972,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <section id="shellToday" class="shell-page active">
   <div class="today-welcome">
-    <div>
+    <div class="hero-text">
       <div class="today-date" id="shellTodayDate"></div>
       <h1>Good <em id="shellDaypart">morning</em>.</h1>
-      <p>Your whole life can live here. It does not all have to demand your attention today. Start with how you want to feel, then tend only what matters.</p>
+      <div id="todayNext" class="sle-next"></div>
+      <button class="hero-link" onclick="openHelpGuide()">How this works →</button>
     </div>
-    <div class="today-feel">
+    <svg class="hero-art" viewBox="0 0 300 300" aria-hidden="true"><circle cx="190" cy="130" r="112" fill="#fff" opacity=".45"/><path d="M150 300Q132 190 198 46M152 242Q98 156 58 134M160 198Q228 156 262 108" fill="none" stroke="#C98685" stroke-width="2" opacity=".75"/><g fill="#C7BDBD" opacity=".85"><ellipse cx="176" cy="98" rx="17" ry="42" transform="rotate(35 176 98)"/><ellipse cx="112" cy="178" rx="17" ry="44" transform="rotate(-55 112 178)"/><ellipse cx="222" cy="154" rx="16" ry="42" transform="rotate(55 222 154)"/><ellipse cx="150" cy="246" rx="17" ry="44" transform="rotate(-35 150 246)"/></g><g fill="#F2A7A2"><circle cx="198" cy="48" r="24"/><circle cx="176" cy="36" r="18"/><circle cx="218" cy="32" r="18"/><circle cx="202" cy="18" r="18"/></g><circle cx="199" cy="35" r="9" fill="#FEEEE8"/></svg>
+  </div>
+
+  <div class="today-grid">
+    <section class="today-card today-feel" id="stepArrive">
+      <div class="eyebrow">01 · Arrive</div>
       <h3>How do you want today to feel?</h3>
+      <p>No right answer. Choose what you want to invite in.</p>
       <div class="feel-chips" id="feelChips">
         <button onclick="chooseFeeling(this,'Ease')">Ease</button>
         <button onclick="chooseFeeling(this,'Grounded')">Grounded</button>
@@ -1915,55 +1994,29 @@ document.addEventListener("DOMContentLoaded", () => {
         <button onclick="chooseFeeling(this,'Nourished')">Nourished</button>
         <button onclick="chooseFeeling(this,'Focused')">Focused</button>
       </div>
-      <button class="begin-day" onclick="beginFeelingPath()">Begin My Day →</button>
-    </div>
-  </div>
-
-  <div class="guide-banner">
-  <p><b>New here?</b> Soft Life Era is designed to guide you—not give you another dashboard to manage.</p>
-  <div style="display:flex;gap:12px;align-items:center">
-    <span id="todaySaveStatus" style="font-size:8px;color:#9a7772"></span>
-    <button onclick="openHelpGuide()">How this works →</button>
-  </div>
-</div>
-<div class="today-grid">
-    <section class="today-card">
-      <div class="eyebrow">Today</div><h3>Let today meet you where you are.</h3>
-      <p>Choose how you want to feel above. Your daily pathway will decide what to surface—without asking you to manage the whole system.</p>
-      <div class="today-priorities">
-        <div class="today-priority"><span><b>Your pathway is enough.</b><br><small>You can stop after the guided experience or open one of your chosen Spaces if you want more.</small></span></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px">
+        <button class="begin-day" onclick="beginFeelingPath()">Begin my day →</button>
+        <span id="todaySaveStatus" style="font-size:12px;color:#9a7772"></span>
       </div>
     </section>
 
-
-
-
-    <section class="today-card">
-      <div class="eyebrow">Daily Rhythm</div><h3>Small places to return</h3>
-      <div class="today-priorities">
-        <div class="today-priority"><span>🌸 Morning · Choose your energy</span><button class="tiny-btn" onclick="document.querySelector('.today-feel')?.scrollIntoView({behavior:'smooth'})">Choose</button></div>
-        <div class="today-priority"><span>🌿 Midday · Return to your pathway</span><button class="tiny-btn" onclick="resumeFeelingPath()">Return</button></div>
-        <div class="today-priority"><span>🌙 Evening · Close the day gently</span><button class="tiny-btn" onclick="openEveningClose()">Reflect</button></div>
-      </div>
-    </section>
-
-    <section class="today-card" id="todayHolding" style="grid-column:1/-1">
-      <div class="eyebrow">What you're holding</div><h3 id="holdingTitle">Held here, so you don't have to hold it in your head.</h3>
+    <section class="today-card" id="todayHolding">
+      <div class="eyebrow">02 · Live</div><h3 id="holdingTitle">Held here, so you don't have to hold it in your head.</h3>
       <div class="today-priorities" id="holdingList"></div>
       <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
         <button class="secondary-action" id="lowEnergyBtn" onclick="toggleLowEnergy()">🌙 Low-energy day</button>
-        <button class="secondary-action" onclick="openPastDays()">Look back →</button>
       </div>
     </section>
 
+    <section class="today-card become" id="stepBecome">
+      <div><div class="eyebrow">03 · Become</div><h3>Close the day gently.</h3><p>What was good, what can go, what you're grateful for. A line is enough.</p></div>
+      <div class="become-actions"><button class="primary-action" onclick="openEveningClose()">Close my day</button><button class="secondary-action" onclick="openPastDays()">Look back →</button></div>
+    </section>
+
     <section class="today-card" id="todayActiveSpacesSection" style="grid-column:1/-1">
-      <div class="eyebrow">My Spaces</div><h3>The areas you’re tending in this season</h3>
-      <p>You chose these spaces because they deserve support right now. You can swap them anytime.</p>
+      <div class="eyebrow">My Spaces</div><h3>The areas you're tending in this season</h3>
+      <p>Every Space stays open to you. These are just the ones in focus right now.</p>
       <div class="my-spaces-strip" id="todaySpaces"></div>
-      <div class="space-manage-note">You can open, change, or remove any active Space at any time. Removing a Space only removes it from your current dashboard—it does not delete the information stored inside it.</div>
-      <div style="margin-top:16px">
-        <button class="secondary-action" onclick="openSpacesManagement()">Manage My Spaces</button>
-      </div>
     </section>
   </div>
 </section>
