@@ -1184,15 +1184,6 @@ body{background:#FFFBF8}
 .become-actions{display:flex;gap:10px;flex-wrap:wrap}
 .my-spaces-strip{grid-template-columns:repeat(3,1fr)!important;gap:16px!important}
 .space-tile,.pick-space{border-radius:24px!important;border:1px solid transparent!important;box-shadow:var(--card-shadow)}
-.space-tile:nth-child(9n+1),.pick-space:nth-child(9n+1){background:#F4E1DB!important}
-.space-tile:nth-child(9n+2),.pick-space:nth-child(9n+2){background:#E7EBE0!important}
-.space-tile:nth-child(9n+3),.pick-space:nth-child(9n+3){background:#EFE3D5!important}
-.space-tile:nth-child(9n+4),.pick-space:nth-child(9n+4){background:#E9E7D9!important}
-.space-tile:nth-child(9n+5),.pick-space:nth-child(9n+5){background:#E6E9EA!important}
-.space-tile:nth-child(9n+6),.pick-space:nth-child(9n+6){background:#EFE1E9!important}
-.space-tile:nth-child(9n+7),.pick-space:nth-child(9n+7){background:#E7E3EE!important}
-.space-tile:nth-child(9n+8),.pick-space:nth-child(9n+8){background:#F2E0D4!important}
-.space-tile:nth-child(9n+9),.pick-space:nth-child(9n+9){background:#E3E6EE!important}
 .pick-space.selected{border-color:var(--clay)!important}
 .space-tile.add-space{background:#fff!important;border:1px dashed var(--clay)!important}
 .space-tile-actions button:not(:first-child){display:none!important}
@@ -1228,6 +1219,42 @@ body{background:#FFFBF8}
   .work-head{grid-template-columns:1fr!important;gap:18px!important;margin-bottom:28px!important}
   .workspace *{min-width:0}
 }
+</style>
+
+<style id="sleFrameCss">
+.space-hub{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+.hub-card{border-radius:24px;padding:24px;box-shadow:var(--card-shadow);display:flex;flex-direction:column;gap:6px;min-height:200px;background:#fff}
+.hub-card .icon{font-size:30px}.hub-card h3{font-family:Italiana,serif;font-size:26px;font-weight:400;margin:4px 0 2px;color:#563D3B}
+.hub-card p{font-size:14px;line-height:1.55;color:#876864;margin:0}
+.hub-open{border:0;background:transparent;color:#C16B62;font-size:13px;cursor:pointer;padding:8px 0 0;text-align:left;margin-top:auto;font-weight:600}
+.hub-season{border:1px solid rgba(193,107,98,.35);background:rgba(255,255,255,.6);color:#8d6d69;border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;align-self:flex-start}
+.hub-season.on{background:#C16B62;color:#fff;border-color:#C16B62}
+[data-space="home"]{background:#F4E1DB!important}[data-space="body"]{background:#E5EADF!important}[data-space="purpose"]{background:#EEE2D4!important}
+[data-space="money"]{background:#E8E6D8!important}[data-space="flow"]{background:#E5E8EA!important}[data-space="creator"]{background:#EEE0E8!important}
+[data-space="integration"]{background:#E6E2ED!important}[data-space="becoming"]{background:#F1DFD3!important}[data-space="spiritual"]{background:#E2E5ED!important}
+#spaceFrame{display:none;max-width:1280px;margin:0 auto;padding:30px 5vw 0}
+body.sle-in-space #spaceFrame{display:block}
+.frame-hero{border-radius:30px;padding:34px 38px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.frame-hero .icon{font-size:40px}.frame-hero h1{font-family:Italiana,serif;font-weight:400;font-size:clamp(38px,5vw,60px);line-height:1;margin:6px 0 10px;color:#563D3B}
+.frame-hero p{margin:0;font-size:15px;line-height:1.6;color:#876864;max-width:560px}
+.frame-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.frame-tabs button{border:1px solid #E6D3CB;background:#fff;color:#563D3B;border-radius:999px;padding:11px 18px;font-size:14px;cursor:pointer}
+.frame-tabs button.on{background:#563D3B;color:#fff;border-color:#563D3B}
+.frame-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.frame-card{background:#fff;border:1px solid #F3E3DD;border-radius:26px;padding:28px;box-shadow:var(--card-shadow)}
+.frame-card h2{font-family:Italiana,serif;font-weight:400;font-size:30px;margin:4px 0 10px;color:#563D3B}
+.frame-card p{font-size:15px;line-height:1.6;color:#876864;margin:0 0 16px}
+.frame-card textarea{width:100%;box-sizing:border-box;border:1px solid #F0D9D3;border-radius:16px;padding:14px;font:16px 'DM Sans',sans-serif;color:#563D3B;min-height:130px;resize:vertical;outline:none;margin-bottom:14px}
+body.sle-tab-other #mapPage,body.sle-tab-other #flowPage,body.sle-tab-other #creatorPage,body.sle-tab-other #integrationPage,body.sle-tab-other #becomingPage,body.sle-tab-other #spiritualPage{display:none!important}
+.progress{height:8px;background:#F3E3DD;border-radius:10px;overflow:hidden;margin:14px 0}.progress div{height:100%;background:#C98685}
+.jstep{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F3E3DD;font-size:15px;color:#563D3B}
+.jstep:last-child{border:0}
+.world-note{background:#fff;border:1px solid #F3E3DD;border-radius:22px;padding:20px;box-shadow:var(--card-shadow)}
+.world-note small{display:block;letter-spacing:.12em;text-transform:uppercase;font-size:10px;color:#a27b76;margin-bottom:6px}
+.world-note p{margin:0 0 12px;font-size:15px;line-height:1.55;color:#563D3B}
+.sle-side-profile{border:0;background:transparent;color:#8d6d69;font-size:13px;text-align:left;padding:10px 16px;border-radius:12px;cursor:pointer}
+.sle-side-profile.active{background:#FEEEE8;color:#563D3B}
+@media(max-width:900px){.space-hub{grid-template-columns:1fr}.frame-grid{grid-template-columns:1fr}.sle-side-profile{display:none}#spaceFrame{padding:20px 16px 0}.frame-hero{padding:24px}}
 </style>
 </head>
 <body>
@@ -1538,9 +1565,9 @@ function sleDialog(opts){
     const p = document.createElement("p"); p.style.cssText = "margin:0 0 16px;font-size:15px;line-height:1.5"; p.textContent = opts.message || ""; card.appendChild(p);
     let input = null;
     if(opts.input){
-      input = document.createElement("input"); input.type = opts.type || "text"; input.value = opts.value == null ? "" : String(opts.value);
+      input = document.createElement(opts.multiline ? "textarea" : "input"); if(opts.multiline) input.rows = 4; else input.type = opts.type || "text"; input.value = opts.value == null ? "" : String(opts.value);
       input.setAttribute("aria-label", opts.message || "Value");
-      input.style.cssText = "width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #C98685;background:transparent;padding:10px 0;margin-bottom:18px;font-size:16px;outline:none;color:#563D3B";
+      input.style.cssText = "width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #C98685;background:transparent;padding:10px 0;margin-bottom:18px;font:16px 'DM Sans',sans-serif;outline:none;color:#563D3B;resize:vertical";
       card.appendChild(input);
     }
     const row = document.createElement("div"); row.style.cssText = "display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap";
@@ -1552,7 +1579,7 @@ function sleDialog(opts){
     const done = v => { wrap.remove(); document.removeEventListener("keydown", onKey, true); try{ prev && prev.focus && prev.focus() }catch(e){} resolve(v) };
     const accept = () => done(opts.input ? input.value : true);
     const reject = () => done(opts.input ? null : false);
-    const onKey = e => { if(e.key === "Escape"){ e.preventDefault(); reject() } else if(e.key === "Enter" && (opts.input || document.activeElement === ok)){ e.preventDefault(); accept() } };
+    const onKey = e => { if(e.key === "Escape"){ e.preventDefault(); reject() } else if(e.key === "Enter" && ((opts.input && !opts.multiline) || document.activeElement === ok)){ e.preventDefault(); accept() } };
     document.addEventListener("keydown", onKey, true);
     ok.onclick = accept; cancel.onclick = reject;
     wrap.addEventListener("mousedown", e => { if(e.target === wrap) reject() });
@@ -1655,7 +1682,7 @@ function sleHolding(){
     for(let i=0;i<7;i++){ const d = new Date(today); d.setDate(d.getDate()+i);
       eventsForDate(evs,d).forEach(e => { if(i === 0 && e.time && e.time < nowHM) return; rows.push({ d, e }) }) }
     rows.sort((a,b) => a.d - b.d || (a.e.time||"99").localeCompare(b.e.time||"99"));
-    rows.forEach(r => out.push({ icon:"🗓", text:r.e.title + (r.e.person ? " · "+r.e.person : ""), meta:fmtDay(r.d)+(r.e.time ? " · "+fmtTime(r.e.time) : ""), go:"openSpace('home')", group:"events" }));
+    rows.forEach(r => out.push({ icon:"🗓", text:r.e.title + (r.e.person ? " · "+r.e.person : ""), meta:fmtDay(r.d)+(r.e.time ? " · "+fmtTime(r.e.time) : ""), go:"openSpace('home','My Tools')", group:"events" }));
   }catch(e){}
 
   // bills not yet paid, due within 7 days or overdue
@@ -1664,7 +1691,7 @@ function sleHolding(){
     _sleJ("sle-house-expenses",[]).filter(x => x.status !== "Paid" && x.due && x.due <= weekStr)
       .sort((a,b) => a.due.localeCompare(b.due))
       .forEach(x => out.push({ icon:"💸", text:x.name+(x.amount ? " · "+Number(x.amount).toLocaleString("en-US",{style:"currency",currency:"USD"}) : ""),
-        meta: x.due < todayStr ? "Was due "+x.due : "Due "+fmtDay(new Date(x.due+"T00:00:00")), go:"openSpace('money')", group:"bills" }));
+        meta: x.due < todayStr ? "Was due "+x.due : "Due "+fmtDay(new Date(x.due+"T00:00:00")), go:"openSpace('money','My Tools')", group:"bills" }));
   }catch(e){}
 
   // steps due this week or earlier
@@ -1672,13 +1699,13 @@ function sleHolding(){
     const week = new Date(today); week.setDate(week.getDate()+7); const weekStr = sleISO(week);
     _sleJ("sle-career-plan",[]).filter(x => !x.done && x.date && x.date <= weekStr)
       .sort((a,b) => a.date.localeCompare(b.date))
-      .forEach(x => out.push({ icon:"🪜", text:x.title, meta: x.date < todayStr ? "Was planned for "+x.date : "Planned "+fmtDay(new Date(x.date+"T00:00:00")), go:"openSpace('purpose')", group:"steps" }));
+      .forEach(x => out.push({ icon:"🪜", text:x.title, meta: x.date < todayStr ? "Was planned for "+x.date : "Planned "+fmtDay(new Date(x.date+"T00:00:00")), go:"openSpace('purpose','My Tools')", group:"steps" }));
   }catch(e){}
 
   // grocery list
   try{
     const g = _sleJ("sle-home-grocery",[]).filter(x => !x.done);
-    if(g.length) out.push({ icon:"🛒", text:"Grocery list", meta:g.length+(g.length===1?" item":" items")+" waiting", go:"openSpace('home')", group:"grocery" });
+    if(g.length) out.push({ icon:"🛒", text:"Grocery list", meta:g.length+(g.length===1?" item":" items")+" waiting", go:"openSpace('home','My Tools')", group:"grocery" });
   }catch(e){}
   return out;
 }
@@ -1830,7 +1857,7 @@ function sleOpenCapture(prefill, hint){
       if(dest === "brain"){ const a = ilGet("il-brain"); a.unshift({ id:String(Date.now()), text, tag:"Quick capture", date:sleToday(), audio:"" }); spaceStorageSet("il-brain", a) }
       else if(dest === "grocery"){ const items = text.split(",").map(x => x.trim().replace(/^(buy|get|pick up( some)?|need)\s+/i,"")).filter(Boolean); const arr = getGrocery(); items.forEach(t => arr.push({ id:String(Date.now())+Math.random().toString(16).slice(2), text:t, category:"Other", done:false })); saveGrocery(arr); try{ renderGrocery() }catch(e){} }
       else if(dest === "moment"){ const m = _sleJ("sle-moments", []); m.unshift({ id:String(Date.now()), text, date:sleToday() }); localStorage.setItem("sle-moments", JSON.stringify(m)) }
-      else if(dest === "event"){ close(); showShellPage("spaces"); try{ openSpace("home") }catch(e){} setTimeout(() => { try{ openEventModal(null, null, { title:text }) }catch(e){ sleNotice("Open Home & Heart → Family Calendar to add the date.") } }, 150); return }
+      else if(dest === "event"){ close(); showShellPage("spaces"); try{ openSpace("home","My Tools") }catch(e){} setTimeout(() => { try{ openEventModal(null, null, { title:text }) }catch(e){ sleNotice("Open Home & Heart → Family Calendar to add the date.") } }, 150); return }
     }catch(e){ console.error(e); sleNotice("That didn't save. Try again."); return }
     close();
     sleNotice(dest === "brain" ? "Saved to your Brain Dump. It's out of your head now." : dest === "grocery" ? "Added to your grocery list." : "Saved to your journal ✨");
@@ -1854,9 +1881,11 @@ function sleOpenSearch(){
   const prev = document.activeElement;
   const items = [
     { k:"Today", i:"☀", f:() => showShellPage("today") },
-    { k:"My Spaces", i:"✿", f:() => showTodayActiveSpaces() },
+    { k:"My Journey", i:"◇", f:() => showShellPage("journey") },
+    { k:"My Spaces", i:"✿", f:() => showShellPage("spaces") },
+    { k:"My World", i:"◉", f:() => showShellPage("world") },
     { k:"Community", i:"♡", f:() => showShellPage("community") },
-    { k:"Profile", i:"◉", f:() => showShellPage("profile") },
+    { k:"Profile & settings", i:"⚙", f:() => showShellPage("profile") },
     ...SLE_SPACE_CATALOG.map(sp => ({ k:sp.title, i:sp.icon, f:() => openSpace(sp.id) })),
     { k:"Save a thought", i:"＋", f:() => sleOpenCapture() },
     { k:"Look back (journal)", i:"📖", f:() => openPastDays() },
@@ -1947,28 +1976,187 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
+<script>
+/* ===== Flow frame: Spaces hub, Space tabs, My Journey, My World ===== */
+const SLE_JOURNEYS=[
+ {title:"A home that feels like an exhale",space:"home",desc:"Create a home rhythm that supports peace, connection and ease.",steps:["Notice what drains and what nourishes you at home.","Describe how you want your home to feel.","Choose one supportive household rhythm.","Try it in everyday life and notice what changes."]},
+ {title:"Learning to receive",space:"body",desc:"Make room for rest, nourishment and support.",steps:["Notice where receiving feels difficult.","Describe what support would look like.","Choose a nourishing ritual.","Reflect on how receiving felt."]},
+ {title:"Rediscovering your desires",space:"becoming",desc:"Reconnect with who you are beyond your responsibilities.",steps:["Name something you miss about yourself.","Imagine a life with more of it.","Choose a small experience to try.","Record what you discovered."]}
+];
+const SLE_SEASONS=["Ease","Expansion","Restoration","Rediscovery","Pleasure","Abundance"];
+const SLE_TABS=["Overview","Explore","Design","My Tools","Reflect"];
+const _esc=t=>String(t==null?"":t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+const _cat=id=>SLE_SPACE_CATALOG.find(x=>x.id===id);
+function _notes(){return _sleJ("sle-moments",[])}
+function _addNote(text,type,space){ if(!String(text).trim()) return false; const m=_notes(); m.unshift({id:String(Date.now())+Math.random().toString(16).slice(2,6),text:String(text).trim(),type:type||"Moment",space:space||"",date:sleToday()}); localStorage.setItem("sle-moments",JSON.stringify(m)); return true }
+function _intent(id){ return (_sleJ("sle-intentions",{}))[id]||"" }
+function _setIntent(id,v){ const o=_sleJ("sle-intentions",{}); o[id]=v; localStorage.setItem("sle-intentions",JSON.stringify(o)) }
+function _journey(){ return Object.assign({cur:0,steps:{}},_sleJ("sle-journey",{})) }
+
+/* --- My Spaces hub --- */
+function renderSpacesHub(){
+  const root=document.getElementById("spacesHub"); if(!root) return;
+  const act=getActiveSpaces();
+  root.innerHTML=SLE_SPACE_CATALOG.map(s=>`<div class="hub-card" data-space="${s.id}">
+    <div class="icon">${s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p>
+    <button type="button" class="hub-season ${act.includes(s.id)?"on":""}" onclick="toggleSeasonSpace('${s.id}')" aria-pressed="${act.includes(s.id)}">${act.includes(s.id)?"✓ In my season":"＋ Add to my season"}</button>
+    <button type="button" class="hub-open" onclick="openSpace('${s.id}')">Enter space →</button></div>`).join("");
+}
+function toggleSeasonSpace(id){
+  let a=getActiveSpaces();
+  if(a.includes(id)) a=a.filter(x=>x!==id);
+  else { a.push(id); if(a.length>3) sleNotice("That's more than three in focus. That's allowed. Just notice if it starts to feel like too much.") }
+  setActiveSpaces(a); localStorage.setItem("sle-onboarded","yes"); pendingSpaces=[...a];
+  renderSpacesHub(); try{ renderShellToday() }catch(e){}
+}
+
+/* --- Space frame (tabs around the real tools) --- */
+let _fSpace=null,_fTab="Overview";
+function sleFrameShow(id,tab){
+  const sp=_cat(id); if(!sp) return;
+  _fSpace=id;
+  let t=tab; if(!SLE_TABS.includes(t)){ try{ t=localStorage.getItem("sle-local-spacetab-"+id)||"Overview" }catch(e){ t="Overview" } }
+  if(!SLE_TABS.includes(t)) t="Overview";
+  document.body.classList.add("sle-in-space");
+  sleFrameTab(t);
+}
+function sleFrameTab(t){
+  const id=_fSpace, sp=_cat(id); if(!sp) return; _fTab=t;
+  try{ _originalSetItem.call(localStorage,"sle-local-spacetab-"+id,t) }catch(e){}
+  document.body.classList.toggle("sle-tab-other", t!=="My Tools");
+  const act=getActiveSpaces().includes(id);
+  const frame=document.getElementById("spaceFrame");
+  const q=SLE_INVITES[id]||"What would feel supportive here?";
+  const intent=_intent(id);
+  let body="";
+  if(t==="Overview"){
+    const recent=_notes().filter(n=>n.space===id).slice(0,3);
+    body=`<div class="frame-grid">
+      <div class="frame-card"><div class="eyebrow">This week's invitation</div><h2>${_esc(q)}</h2><p>Begin with curiosity, then choose one small change that supports the life you want.</p><button class="primary-action" onclick="sleFrameTab('Explore')">Explore this invitation</button></div>
+      <div class="frame-card"><div class="eyebrow">Your intention</div><h2 style="font-size:24px">${_esc(intent||"What do you desire here?")}</h2><p>Let your intention guide which tools you use.</p><button class="secondary-action" onclick="sleFrameTab('Design')">${intent?"Edit my intention":"Design my intention"}</button></div>
+      <div class="frame-card" style="grid-column:1/-1"><div class="eyebrow">Practical support</div><h2>Your tools in this Space</h2><p>${_esc(sp.desc)} Use only what supports you. There is no need to fill everything in.</p><button class="primary-action" onclick="sleFrameTab('My Tools')">Open my tools →</button></div>
+      ${recent.length?`<div class="frame-card" style="grid-column:1/-1"><div class="eyebrow">Saved from this Space</div>${recent.map(n=>`<p style="margin:8px 0">✨ ${_esc(n.text)} <span style="color:#a27b76;font-size:12px">· ${_esc(n.type)} · ${_esc(n.date)}</span></p>`).join("")}</div>`:""}
+    </div>`;
+  } else if(t==="Explore"){
+    body=`<div class="frame-card"><div class="eyebrow">Guided reflection</div><h2>${_esc(q)}</h2><p>Consider what feels supportive now, what feels heavy, and what you'd like to experience instead.</p><textarea id="frameText" aria-label="Your reflection" placeholder="Write freely. A word is enough."></textarea><button class="primary-action" onclick="sleFrameSave('Discovery',true)">Save discovery &amp; design next</button></div>`;
+  } else if(t==="Design"){
+    body=`<div class="frame-card"><div class="eyebrow">Design</div><h2>Design your desired experience</h2><p>Describe the feeling or lifestyle you want to cultivate in ${_esc(sp.title)}.</p><textarea id="frameText" aria-label="Your intention">${_esc(intent)}</textarea><button class="primary-action" onclick="sleFrameIntent()">Save intention &amp; open tools</button></div>`;
+  } else if(t==="Reflect"){
+    body=`<div class="frame-card"><div class="eyebrow">Reflect</div><h2>Notice what is changing</h2><p>What feels different? What have you learned? What would you like to carry forward?</p><textarea id="frameText" aria-label="Your reflection" placeholder="A word or a sentence is enough."></textarea><button class="primary-action" onclick="sleFrameSave('Reflection',false)">Save to My World</button></div>`;
+  }
+  frame.innerHTML=`<div class="frame-hero" data-space="${id}"><div><div class="icon">${sp.icon}</div><div class="eyebrow" style="margin-top:6px">Your lifestyle space</div><h1>${_esc(sp.title)}</h1><p>${_esc(sp.desc)}</p></div>
+    <button type="button" class="hub-season ${act?"on":""}" onclick="sleFrameSeason()" aria-pressed="${act}">${act?"✓ In my season":"＋ Add to my season"}</button></div>
+    <div class="frame-tabs" role="tablist" aria-label="${_esc(sp.title)} sections">${SLE_TABS.map(x=>`<button type="button" role="tab" aria-selected="${x===t}" class="${x===t?"on":""}" onclick="sleFrameTab('${x}')">${x}</button>`).join("")}</div>
+    <div id="frameBody">${body}</div>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function sleFrameSeason(){ toggleSeasonSpace(_fSpace); sleFrameTab(_fTab) }
+function sleFrameSave(type,next){
+  const el=document.getElementById("frameText"); if(!_addNote(el&&el.value,type,_fSpace)){ sleNotice("Write a little something first."); return }
+  sleNotice("Saved to My World"); if(next) sleFrameTab("Design"); else showShellPage("world");
+}
+function sleFrameIntent(){ const el=document.getElementById("frameText"); _setIntent(_fSpace,(el&&el.value||"").trim()); sleNotice("Intention saved"); sleFrameTab("My Tools") }
+
+/* --- My Journey --- */
+function renderJourney(){
+  const root=document.getElementById("journeyBody"); if(!root) return;
+  const J=_journey(), j=SLE_JOURNEYS[J.cur]||SLE_JOURNEYS[0], n=J.steps[J.cur]||0, sp=_cat(j.space);
+  root.innerHTML=`<div class="frame-grid" style="margin-top:6px">
+    <div class="frame-card"><div class="eyebrow">Your current pathway</div><h2>${_esc(j.title)}</h2><p style="margin-bottom:0">${_esc(j.desc)}</p>
+      <div class="progress" role="progressbar" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="4"><div style="width:${n*25}%"></div></div>
+      <p>${n} of 4 experiences explored</p>
+      ${j.steps.map((st,i)=>`<div class="jstep"><span>${i<n?"✓":(i+1)+"."} ${_esc(st)}</span>${i===n?`<button class="secondary-action" onclick="journeyStep(${i})">Explore</button>`:""}</div>`).join("")}
+      ${n===4?`<p style="margin-top:14px">Take a moment to honor what you discovered. It's saved in My World.</p>`:""}</div>
+    <div class="frame-card"><div class="eyebrow">Practical support</div><h2>Bring your journey to life</h2><p>Use the tools in ${_esc(sp.title)} to support the change you want.</p>
+      <div class="hub-card" data-space="${sp.id}" style="min-height:0"><div class="icon">${sp.icon}</div><h3>${_esc(sp.title)}</h3><p>${_esc(sp.desc)}</p><button class="hub-open" onclick="openSpace('${sp.id}','My Tools')">Open my tools →</button></div></div></div>
+    <h2 style="font-family:Italiana,serif;font-weight:400;font-size:30px;margin:34px 0 14px;color:#563D3B">Explore other pathways</h2>
+    <div class="space-hub">${SLE_JOURNEYS.map((x,i)=>`<div class="frame-card"><h2 style="font-size:24px">${_esc(x.title)}</h2><p>${_esc(x.desc)}</p><button class="secondary-action" onclick="journeyChoose(${i})">${i===J.cur?"Current pathway":"Choose this pathway"}</button></div>`).join("")}</div>`;
+}
+function journeyChoose(i){ const J=_journey(); J.cur=i; localStorage.setItem("sle-journey",JSON.stringify(J)); renderJourney(); try{ renderTodayJourney() }catch(e){} }
+async function journeyStep(i){
+  const J=_journey(), j=SLE_JOURNEYS[J.cur];
+  const v=await sleDialog({message:`Experience ${i+1} of 4: ${j.steps[i]} What comes up for you? (optional)`,input:true,multiline:true,value:"",okText:"Save & continue",cancelText:"Return later"});
+  if(v===null) return;
+  _addNote(v,"Journey",j.space); J.steps[J.cur]=i+1; localStorage.setItem("sle-journey",JSON.stringify(J));
+  sleNotice("Journey progress saved"); renderJourney(); try{ renderTodayJourney() }catch(e){}
+}
+
+/* --- My World --- */
+function renderWorld(){
+  const root=document.getElementById("worldBody"); if(!root) return;
+  const season=localStorage.getItem("sle-season")||"Ease";
+  const intents=_sleJ("sle-intentions",{}); const notes=_notes();
+  const iHtml=Object.entries(intents).filter(x=>x[1]&&_cat(x[0])).map(([k,v])=>`<div class="jstep"><div><small style="display:block;letter-spacing:.12em;text-transform:uppercase;font-size:10px;color:#a27b76">${_esc(_cat(k).title)}</small>${_esc(v)}</div><button class="secondary-action" onclick="openSpace('${k}','Design')">Open</button></div>`).join("");
+  root.innerHTML=`<div class="frame-grid" style="margin-top:6px">
+    <div class="frame-card"><div class="eyebrow">My current season</div><h2>What do you want to cultivate?</h2><p>Choose what fits right now. You can change it anytime.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${SLE_SEASONS.map(x=>`<button type="button" class="hub-season ${x===season?"on":""}" onclick="setSeason('${x}')" aria-pressed="${x===season}">${x}</button>`).join("")}</div></div>
+    <div class="frame-card"><div class="eyebrow">My intentions</div><h2>What you've designed</h2>${iHtml||`<p>Your intentions will appear here as you design them inside each Space.</p>`}</div></div>
+    <h2 style="font-family:Italiana,serif;font-weight:400;font-size:30px;margin:34px 0 4px;color:#563D3B">Life in bloom</h2>
+    <p style="margin:0 0 14px;color:#876864">Your saved reflections and meaningful moments.</p>
+    <div class="space-hub">${notes.length?notes.map(n=>`<div class="world-note"><small>${_esc(n.type||"Moment")}${n.space&&_cat(n.space)?" · "+_esc(_cat(n.space).title):""} · ${_esc(n.date||"")}</small><p>${_esc(n.text)}</p><button class="secondary-action" onclick="removeNote('${n.id}')">Remove</button></div>`).join(""):`<div class="world-note"><p>Your story is waiting to be written. Use <b>＋ Save a thought</b> anytime.</p></div>`}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:30px"><button class="secondary-action" onclick="openPastDays()">📖 Look back (journal)</button><button class="secondary-action" onclick="showShellPage('community')">♡ Community</button><button class="secondary-action" onclick="showShellPage('profile')">⚙ Profile &amp; settings</button></div>`;
+}
+function setSeason(x){ localStorage.setItem("sle-season",x); renderWorld(); try{ renderShellToday() }catch(e){} }
+async function removeNote(id){ if(!(await sleConfirm("Remove this saved note?"))) return; localStorage.setItem("sle-moments",JSON.stringify(_notes().filter(n=>n.id!==id))); renderWorld() }
+
+/* --- Today: journey + recent moment cards --- */
+function renderTodayJourney(){
+  const jc=document.getElementById("todayJourney"), mc=document.getElementById("todayMoment");
+  const J=_journey(), j=SLE_JOURNEYS[J.cur]||SLE_JOURNEYS[0], n=J.steps[J.cur]||0;
+  if(jc) jc.innerHTML=`<div class="eyebrow">Continue where you left off</div><h3>${_esc(j.title)}</h3><p>${_esc(j.desc)} ${n} of 4 explored.</p><button class="secondary-action" onclick="showShellPage('journey')">Return to my journey</button>`;
+  const last=_notes()[0];
+  if(mc) mc.innerHTML=`<div class="eyebrow">What felt good lately</div><h3>${last?"✨ "+_esc(last.text.length>110?last.text.slice(0,110)+"…":last.text):"Nothing saved yet."}</h3><p>${last?_esc(last.type||"Moment")+" · "+_esc(last.date||""):"Capture a moment, a discovery or something you want to remember."}</p><button class="secondary-action" onclick="sleOpenCapture('', 'A moment, a discovery, anything you want to remember.')">＋ Save a thought</button>`;
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  /* leaving a Space clears the frame; entering shows it */
+  const _ssp2=showShellPage;
+  showShellPage=function(p){ document.body.classList.remove("sle-in-space","sle-tab-other"); const r=_ssp2.apply(this,arguments); try{ if(p==="journey") renderJourney(); if(p==="world") renderWorld(); if(p==="today") renderTodayJourney() }catch(e){ console.error(e) } return r };
+  const _os3=openSpace;
+  openSpace=function(id,tab){ const r=_os3.call(this,id); try{ sleFrameShow(id,tab); const inv=document.getElementById("sleInvite"); if(inv) inv.style.display="none" }catch(e){ console.error(e) } return r };
+  const _rst=renderShellToday;
+  renderShellToday=function(){ const r=_rst.apply(this,arguments); try{ const se=localStorage.getItem("sle-season"), d=document.getElementById("shellTodayDate"); if(se&&d) d.textContent+=" · Season of "+se.toLowerCase(); renderTodayJourney() }catch(e){} return r };
+  try{ renderShellToday() }catch(e){}
+});
+</script>
+
+
 <nav class="sle-shell-nav" id="sleShellNav">
   <div class="sle-shell-brand">Soft Life <em>Era</em></div>
   <div class="sle-shell-links">
     <button data-shell="today" data-icon="☀" onclick="showShellPage('today')" class="active">Today</button>
-    <button data-shell="spaces" data-icon="✿" onclick="showTodayActiveSpaces()">My Spaces</button>
+    <button data-shell="journey" data-icon="◇" onclick="showShellPage('journey')">My Journey</button>
+    <button data-shell="spaces" data-icon="✿" onclick="showShellPage('spaces')">My Spaces</button>
     <button data-shell="community" data-icon="♡" onclick="showShellPage('community')">Community</button>
-    <button data-shell="profile" data-icon="◉" onclick="showShellPage('profile')">Profile</button><button data-icon="?" onclick="openHelpGuide()" aria-label="How this works"><span class="lbl-help">How this works</span><span class="lbl-q">?</span></button>
-  </div>
+    <button data-shell="world" data-icon="◉" onclick="showShellPage('world')">My World</button>
+    </div>
   <div class="sle-nav-right">
     <button class="sle-search-btn" onclick="sleOpenSearch()" aria-label="Search and jump to anything (Ctrl+K)" title="Go to… (Ctrl+K)"><span>🔍</span><span class="lbl-go"> Go to…</span></button>
     <button class="sle-links-capture sle-capture-btn" onclick="sleOpenCapture()" style="border:0;border-radius:999px;padding:9px 16px;font-size:11px;cursor:pointer;white-space:nowrap">＋ Save a thought</button>
   </div>
+  <button class="sle-side-profile" data-shell="profile" onclick="showShellPage('profile')">⚙ Profile &amp; settings</button>
   <div class="sle-side-foot">A life that feels like yours.</div>
 </nav>
 <nav id="sleTabBar" aria-label="Main">
   <button data-shell="today" onclick="showShellPage('today')"><span class="ic">☀</span>Today</button>
-  <button data-shell="spaces" onclick="showTodayActiveSpaces()"><span class="ic">✿</span>Spaces</button>
+  <button data-shell="journey" onclick="showShellPage('journey')"><span class="ic">◇</span>Journey</button>
   <button class="cap" onclick="sleOpenCapture()" aria-label="Save a thought"><span class="ic">＋</span></button>
-  <button data-shell="community" onclick="showShellPage('community')"><span class="ic">♡</span>Community</button>
-  <button data-shell="profile" onclick="showShellPage('profile')"><span class="ic">◉</span>Profile</button>
+  <button data-shell="spaces" onclick="showShellPage('spaces')"><span class="ic">✿</span>Spaces</button>
+  <button data-shell="world" onclick="showShellPage('world')"><span class="ic">◉</span>My World</button>
 </nav>
 <div class="back-to-shell" id="backToShell"><button onclick="showShellPage('spaces')">← Back to My Spaces</button></div>
+
+<div id="spaceFrame" aria-live="polite"></div>
+
+<section id="shellJourney" class="shell-page">
+  <div class="today-welcome"><div class="hero-text"><div class="today-date">Discover · Design · Live · Become</div><h1>My <em>Journey</em></h1><p style="max-width:520px;font-size:15px;line-height:1.7;color:#876864">Move at your own pace. Your journey is not a race, and there is nothing to catch up on.</p></div><svg class="hero-art" viewBox="0 0 300 300" aria-hidden="true"><circle cx="190" cy="130" r="112" fill="#fff" opacity=".45"/><path d="M150 300Q132 190 198 46M152 242Q98 156 58 134M160 198Q228 156 262 108" fill="none" stroke="#C98685" stroke-width="2" opacity=".75"/><g fill="#C7BDBD" opacity=".85"><ellipse cx="176" cy="98" rx="17" ry="42" transform="rotate(35 176 98)"/><ellipse cx="112" cy="178" rx="17" ry="44" transform="rotate(-55 112 178)"/><ellipse cx="222" cy="154" rx="16" ry="42" transform="rotate(55 222 154)"/><ellipse cx="150" cy="246" rx="17" ry="44" transform="rotate(-35 150 246)"/></g><g fill="#F2A7A2"><circle cx="198" cy="48" r="24"/><circle cx="176" cy="36" r="18"/><circle cx="218" cy="32" r="18"/><circle cx="202" cy="18" r="18"/></g><circle cx="199" cy="35" r="9" fill="#FEEEE8"/></svg></div>
+  <div id="journeyBody"></div>
+</section>
+
+<section id="shellWorld" class="shell-page">
+  <div class="today-welcome"><div class="hero-text"><div class="today-date">Your life in bloom</div><h1>My <em>World</em></h1><p style="max-width:520px;font-size:15px;line-height:1.7;color:#876864">A living collection of your intentions, memories and discoveries. Everything you have saved lives here.</p></div><svg class="hero-art" viewBox="0 0 300 300" aria-hidden="true"><circle cx="190" cy="130" r="112" fill="#fff" opacity=".45"/><path d="M150 300Q132 190 198 46M152 242Q98 156 58 134M160 198Q228 156 262 108" fill="none" stroke="#C98685" stroke-width="2" opacity=".75"/><g fill="#C7BDBD" opacity=".85"><ellipse cx="176" cy="98" rx="17" ry="42" transform="rotate(35 176 98)"/><ellipse cx="112" cy="178" rx="17" ry="44" transform="rotate(-55 112 178)"/><ellipse cx="222" cy="154" rx="16" ry="42" transform="rotate(55 222 154)"/><ellipse cx="150" cy="246" rx="17" ry="44" transform="rotate(-35 150 246)"/></g><g fill="#F2A7A2"><circle cx="198" cy="48" r="24"/><circle cx="176" cy="36" r="18"/><circle cx="218" cy="32" r="18"/><circle cx="202" cy="18" r="18"/></g><circle cx="199" cy="35" r="9" fill="#FEEEE8"/></svg></div>
+  <div id="worldBody"></div>
+</section>
 
 <section id="shellToday" class="shell-page active">
   <div class="today-welcome">
@@ -2007,6 +2195,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <button class="secondary-action" id="lowEnergyBtn" onclick="toggleLowEnergy()">🌙 Low-energy day</button>
       </div>
     </section>
+
+    <section class="today-card" id="todayJourney"></section>
+    <section class="today-card" id="todayMoment"></section>
 
     <section class="today-card become" id="stepBecome">
       <div><div class="eyebrow">03 · Become</div><h3>Close the day gently.</h3><p>What was good, what can go, what you're grateful for. A line is enough.</p></div>
@@ -2068,17 +2259,8 @@ document.addEventListener("DOMContentLoaded", () => {
 </section>
 
 <section id="shellSpaces" class="shell-page">
-  <div class="myspaces-hero">
-    <div class="eyebrow">My Spaces</div>
-    <h1>Your Soft Life, shaped around this season.</h1>
-    <p>We suggest about three in focus at a time to keep things from feeling like too much — but every Space stays open to you, always. Click any selected Space to remove it, or add more whenever you want.</p>
-  </div>
-  <div class="space-picker-grid" id="spacePickerGrid"></div>
-  <p style="text-align:center;font-size:12px;color:#a98884;margin-top:-14px;margin-bottom:20px">Purpose &amp; Career, Home &amp; Heart, Body &amp; Temple, and Financial Flow also live together on <a href="#" onclick="openSoftLifeMapOverview();return false" style="color:#C16B62">the Soft Life Map →</a></p>
-  <div class="selection-footer">
-    <div class="selection-count" id="spaceSelectionCount">0 of 3 spaces active</div>
-    <div><button class="secondary-action" onclick="resetSpaceChoices()">Reset</button> <button class="primary-action" onclick="saveSpaceChoices()">Save My Spaces</button></div>
-  </div>
+  <div class="today-welcome"><div class="hero-text"><div class="today-date">Your lifestyle ecosystem</div><h1>My <em>Spaces</em></h1><p style="max-width:520px;font-size:15px;line-height:1.7;color:#876864">Every area of your life has room to be nourished. All nine stay open to you. Add a few to your season to keep them close, and don't worry if it's more or less than three.</p></div><svg class="hero-art" viewBox="0 0 300 300" aria-hidden="true"><circle cx="190" cy="130" r="112" fill="#fff" opacity=".45"/><path d="M150 300Q132 190 198 46M152 242Q98 156 58 134M160 198Q228 156 262 108" fill="none" stroke="#C98685" stroke-width="2" opacity=".75"/><g fill="#C7BDBD" opacity=".85"><ellipse cx="176" cy="98" rx="17" ry="42" transform="rotate(35 176 98)"/><ellipse cx="112" cy="178" rx="17" ry="44" transform="rotate(-55 112 178)"/><ellipse cx="222" cy="154" rx="16" ry="42" transform="rotate(55 222 154)"/><ellipse cx="150" cy="246" rx="17" ry="44" transform="rotate(-35 150 246)"/></g><g fill="#F2A7A2"><circle cx="198" cy="48" r="24"/><circle cx="176" cy="36" r="18"/><circle cx="218" cy="32" r="18"/><circle cx="202" cy="18" r="18"/></g><circle cx="199" cy="35" r="9" fill="#FEEEE8"/></svg></div>
+  <div class="space-hub" id="spacesHub"></div>
 </section>
 
 <section id="shellCommunity" class="shell-page">
@@ -2798,7 +2980,7 @@ function openSoftLifeMapOverview(){
  // Entry point from My Spaces (or anywhere else outside a specific
  // room) into the full atlas — no room pre-selected, unlike openSpace()
  // which intentionally skips straight past the atlas into one room.
- ["shellToday","shellSpaces","shellCommunity","shellProfile","flowPage","creatorPage","integrationPage","becomingPage","spiritualPage"].forEach(pid=>document.getElementById(pid)?.classList.remove("active"));
+ ["shellToday","shellSpaces","shellCommunity","shellProfile","shellJourney","shellWorld","flowPage","creatorPage","integrationPage","becomingPage","spiritualPage"].forEach(pid=>document.getElementById(pid)?.classList.remove("active"));
  document.getElementById("backToShell")?.classList.add("show");
  const map=document.getElementById("mapPage");
  if(map)map.style.display="block";
@@ -3973,7 +4155,7 @@ function hasOnboarded(){return localStorage.getItem("sle-onboarded")==="yes"}
 function showShellPage(page){
   const dg=document.getElementById("dailyGuidePage");
   if(dg){dg.classList.remove("active");dg.style.display="none";}
-  ["today","spaces","community","profile"].forEach(p=>{
+  ["today","journey","spaces","community","world","profile"].forEach(p=>{
     const el=document.getElementById("shell"+p.charAt(0).toUpperCase()+p.slice(1));
     if(el)el.classList.toggle("active",p===page)
   });
@@ -3992,7 +4174,7 @@ function showShellPage(page){
 }
 
 function openCoreExperience(which){
-  ["shellToday","shellSpaces","shellCommunity","shellProfile"].forEach(id=>document.getElementById(id)?.classList.remove("active"));
+  ["shellToday","shellSpaces","shellCommunity","shellProfile","shellJourney","shellWorld"].forEach(id=>document.getElementById(id)?.classList.remove("active"));
   document.getElementById("backToShell")?.classList.add("show");
   if(which==="flow"){
     const el=document.getElementById("flowPage");if(el)el.classList.add("active");
@@ -4004,7 +4186,7 @@ function openCoreExperience(which){
 
 function openSpace(id){
   const s=SLE_SPACE_CATALOG.find(x=>x.id===id);if(!s)return;
-  ["shellToday","shellSpaces","shellCommunity","shellProfile","flowPage","creatorPage","integrationPage","becomingPage","spiritualPage"].forEach(pid=>document.getElementById(pid)?.classList.remove("active"));
+  ["shellToday","shellSpaces","shellCommunity","shellProfile","shellJourney","shellWorld","flowPage","creatorPage","integrationPage","becomingPage","spiritualPage"].forEach(pid=>document.getElementById(pid)?.classList.remove("active"));
   const map=document.getElementById("mapPage");if(map)map.style.display="none";
   document.getElementById("backToShell")?.classList.add("show");
   if(s.legacy==="map"){
@@ -4062,7 +4244,7 @@ function renderShellToday(){
   const spaces=getActiveSpaces();
   const sr=document.getElementById("todaySpaces");
   if(sr){
-    const tiles=spaces.map(id=>SLE_SPACE_CATALOG.find(s=>s.id===id)).filter(Boolean).map(s=>`<div class="space-tile">
+    const tiles=spaces.map(id=>SLE_SPACE_CATALOG.find(s=>s.id===id)).filter(Boolean).map(s=>`<div class="space-tile" data-space="${s.id}">
       <div onclick="openSpace('${s.id}')" style="cursor:pointer">
         <div class="icon">${s.icon}</div><h4>${s.title}</h4><p>${s.desc}</p>
       </div>
@@ -4078,7 +4260,7 @@ function renderShellToday(){
 
 function renderPickerInto(rootId,countId,selection){
   const root=document.getElementById(rootId);if(!root)return;
-  root.innerHTML=SLE_SPACE_CATALOG.map(s=>`<div class="pick-space ${selection.includes(s.id)?"selected":""}">
+  root.innerHTML=SLE_SPACE_CATALOG.map(s=>`<div class="pick-space ${selection.includes(s.id)?"selected":""}" data-space="${s.id}">
     <div onclick="toggleSpaceChoice('${s.id}','${rootId}','${countId}')" style="cursor:pointer">
       <div class="check">${selection.includes(s.id)?"✓":""}</div><div class="icon">${s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p>
     </div>
@@ -4088,7 +4270,7 @@ function renderPickerInto(rootId,countId,selection){
 }
 function renderSpacePicker(){
   pendingSpaces=[...getActiveSpaces()];
-  renderPickerInto("spacePickerGrid","spaceSelectionCount",pendingSpaces);
+  try{ renderSpacesHub() }catch(e){ console.error(e) }
 }
 function toggleSpaceChoice(id,rootId,countId){
   const idx=pendingSpaces.indexOf(id);
@@ -4347,7 +4529,7 @@ function saveEveningClose(){
 const _originalOpenSpace=openSpace;
 openSpace=function(id){
  if(id==="flow"){
-   ["shellToday","shellSpaces","shellCommunity","shellProfile","dailyGuidePage","creatorPage","integrationPage","becomingPage","spiritualPage"].forEach(pid=>document.getElementById(pid)?.classList.remove("active"));
+   ["shellToday","shellSpaces","shellCommunity","shellProfile","shellJourney","shellWorld","dailyGuidePage","creatorPage","integrationPage","becomingPage","spiritualPage"].forEach(pid=>document.getElementById(pid)?.classList.remove("active"));
    const map=document.getElementById("mapPage");if(map)map.style.display="none";
    const el=document.getElementById("flowPage");if(el)el.classList.add("active");
    document.getElementById("backToShell")?.classList.add("show");
