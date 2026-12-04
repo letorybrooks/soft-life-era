@@ -1159,6 +1159,8 @@ let _authMode = "login";
 let _uid = null;
 let _recovering = /type=recovery/.test(location.hash);
 const _LOCAL = "sle-local-";           // keys that stay on this device only (never synced)
+/* Never sync device-only keys, and never touch Supabase's own login token (sb-...) */
+function _isLocalKey(k){ k = String(k); return k.startsWith(_LOCAL) || k.startsWith("sb-") }
 const _originalSetItem = Storage.prototype.setItem;
 const _originalRemoveItem = Storage.prototype.removeItem;
 
@@ -1252,11 +1254,11 @@ Storage.prototype.setItem = function(key, value){
     if(this === localStorage) _toast("This device is out of storage space, so your last entry may not have saved. Try deleting a voice note.", true);
     return;
   }
-  if(this === localStorage && !String(key).startsWith(_LOCAL)) _queue(key, "set");
+  if(this === localStorage && !_isLocalKey(key)) _queue(key, "set");
 };
 Storage.prototype.removeItem = function(key){
   _originalRemoveItem.call(this, key);
-  if(this === localStorage && !String(key).startsWith(_LOCAL)) _queue(key, "del");
+  if(this === localStorage && !_isLocalKey(key)) _queue(key, "del");
 };
 /* Storage.clear is intentionally NOT synced: it is only used to wipe this device on log out. */
 
@@ -1315,6 +1317,7 @@ async function hydrateFromSupabase(){
   if(error){ console.error("Hydrate failed:", error); _toast("Couldn't load your saved data. Check your connection and refresh.", true); return false }
   const pend = _getPending(); let changed = false;
   (rows || []).forEach(row => {
+    if(_isLocalKey(row.key)) return;              // never restore a saved login token over the live one
     if(row.key in pend) return;                   // unsaved local changes win
     const str = _decode(row.value);
     const cur = localStorage.getItem(row.key);
@@ -1322,6 +1325,20 @@ async function hydrateFromSupabase(){
   });
   return changed;
 }
+
+/* Pull fresh data (e.g. written by Tory OS) whenever you return to this tab, then redraw what's on screen. */
+let _lastHydrate = 0;
+async function refreshFromSupabase(){
+  if(!_uid || Date.now() - _lastHydrate < 5000) return;
+  _lastHydrate = Date.now();
+  const changed = await hydrateFromSupabase();
+  if(!changed) return;
+  ["renderMealPlanner","renderGrocery","renderRhythm","renderActivities","renderCalendar","renderHolding"].forEach(fn => {
+    try{ if(typeof window[fn] === "function") window[fn]() }catch(e){}
+  });
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") refreshFromSupabase() });
+window.addEventListener("focus", () => refreshFromSupabase());
 
 function _reloadOnce(){
   const last = Number(sessionStorage.getItem("sle-reloaded") || 0);
@@ -1649,7 +1666,7 @@ function openPastDays(){
 function sleExportData(){
   const data = {};
   for(let i=0;i<localStorage.length;i++){
-    const k = localStorage.key(i); if(k.startsWith("sle-local-")) continue;
+    const k = localStorage.key(i); if(k.startsWith("sle-local-") || k.startsWith("sb-")) continue;
     const v = localStorage.getItem(k); try{ data[k] = JSON.parse(v) }catch(e){ data[k] = v }
   }
   const blob = new Blob([JSON.stringify({ exportedAt:new Date().toISOString(), app:"The Soft Life Era", data }, null, 2)], { type:"application/json" });
